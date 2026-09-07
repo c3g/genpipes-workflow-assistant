@@ -5,6 +5,7 @@ These pages are what did not belong there.
 
 | | |
 |---|---|
+| [commands.md](commands.md) | Every command, grouped by what you are doing. The README lists only the handful you need on day one. |
 | [safety.md](safety.md) | What the assistant can and cannot touch, what the gate covers and what it does not, and what leaves the cluster. **Read this before pointing it at real data.** |
 | [runs-and-jobs.md](runs-and-jobs.md) | What a run is, what a job is, the four states a run moves through, and how `/diagnose` works. |
 | [configuration.md](configuration.md) | The four locations a session uses, every environment variable, and how `.env` is read. |
