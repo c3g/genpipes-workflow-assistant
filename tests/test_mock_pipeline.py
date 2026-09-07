@@ -11,7 +11,7 @@ end -- with a scripted FakeLLM standing in for Claude.
 No Anthropic API call, no ANTHROPIC_API_KEY required, no real GenPipes command,
 no SLURM job, no cost, no wait. A full round trip (both an approve and a
 reject) takes a couple of seconds. This is the loop to run after touching
-genpipe/agent.py or display.py, before burning API credits or a cluster
+genpipe/agent/graph.py or terminal/display.py, before burning API credits
 allocation on a real conversation.
 
 What this does NOT test: whether Claude actually writes correct GenPipes
@@ -41,7 +41,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from harness import submission_environment
 from langchain_core.messages import AIMessage
 from genpipe.cli import build_agent
-from genpipe import runs as runs_store
+from genpipe.runs import registry as runs_store
 
 
 class FakeLLM:

@@ -34,7 +34,7 @@ import sys
 
 from harness import Report
 
-from genpipe import modify
+from genpipe.gate import modify
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURES = os.path.join(HERE, "fixtures", "help")

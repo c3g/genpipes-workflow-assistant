@@ -29,9 +29,9 @@ import sys
 
 from harness import Report
 
-from genpipe import mirror
-from genpipe import modify
-from genpipe import slots
+from genpipe.gate import mirror
+from genpipe.gate import modify
+from genpipe.pipelines import slots
 
 
 PROPOSAL = {

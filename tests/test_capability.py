@@ -30,10 +30,8 @@ import sys
 
 from harness import Report
 
-from genpipe import capabilities, gate
-
-
-# Sentences a person might type. EVERY ONE of these contains a word that a
+from genpipe.agent import capabilities
+from genpipe.gate import rules as gate
 # keyword router would have jumped on -- check, jobs, failed, diagnose,
 # monitor, cancel, history. None of them may produce a capability, because
 # none of them is a call the model made.
@@ -210,7 +208,7 @@ def main():
     # drift this is guarding against.
     import inspect
 
-    from genpipe import agent as agent_module
+    from genpipe.agent import graph as agent_module
     from genpipe import cli as cli_module
 
     source = inspect.getsource(agent_module.GenpipeA1._capability_handlers)
@@ -291,7 +289,7 @@ def main():
     # It is the MODEL'S OWN ACTION, a capability call it chose to write. Nothing
     # here reads what the user typed, which is the whole reason it is usable as
     # a trigger.
-    from genpipe import capabilities as _cap
+    from genpipe.agent import capabilities as _cap
     watcher = object.__new__(agent_module.GenpipeA1)
     watcher.capabilities_enabled = True
     watcher._runs_examined = set()

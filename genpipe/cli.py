@@ -13,21 +13,21 @@ from pathlib import Path
 
 from biomni.llm import get_llm
 
-from . import display
-from . import intake
-from . import mirror
-from . import metering
-from . import modify
-from . import override
-from . import preflight
-from . import prep
-from . import readset
-from . import relaunch
-from . import runs as runs_store
-from . import settings
-from . import slots
-from . import ui
-from .agent import GenpipeA1
+from .environment import preflight
+from .environment import settings
+from .pipelines import intake
+from .pipelines import readset
+from .pipelines import slots
+from .runs import prep
+from .runs import registry as runs_store
+from .gate import mirror
+from .gate import modify
+from .gate import override
+from .gate import relaunch
+from .terminal import display
+from .terminal import ui
+from .agent import metering
+from .agent.graph import GenpipeA1
 
 # HERE is the package; ROOT is the checkout it sits in. The distinction is
 # load-bearing: genpipes.md ships beside the code that reads it, while .env
@@ -36,7 +36,7 @@ from .agent import GenpipeA1
 # the API key while still looking like it worked.
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-GRAMMAR_PATH = HERE / "genpipes.md"
+GRAMMAR_PATH = HERE / "pipelines" / "genpipes.md"
 # The settings file, via settings.py rather than recomputed here, so the module
 # that READS it and the code that WRITES it cannot end up pointing at two
 # different files -- and so GENPIPE_ENV_FILE moves both together.
@@ -3617,7 +3617,7 @@ def main(argv=None):
         # -- can be exercised on any machine with no allocation, no cluster and no
         # API spend. Imported here rather than at module scope so a production
         # launch never even loads it.
-        from . import fakecluster
+        from .dev import fakecluster
     if fake_cluster:
         notes.append(fakecluster.activate(
             os.environ.get("GENPIPE_FAKE_STATE", "failed-oom")))

@@ -794,7 +794,7 @@ def _typed(message):
     mentions "possible readset: readset.tsv" would make "hi" read as a request to
     run something. It marks where its own text starts (intake.CONTEXT_MARK).
     """
-    from . import intake as _intake
+    from ..pipelines import intake as _intake
     return _intake.spoken(message)
 
 
@@ -862,7 +862,7 @@ def _wants_a_run(said, latest):
     stripped = (latest or "").strip()
     if _QUESTION.match(stripped) or stripped.endswith("?"):
         return False
-    from . import intake as _intake
+    from ..pipelines import intake as _intake
     return bool(_intake.find_pipeline(said))
 
 
@@ -973,8 +973,8 @@ def _next_question(said, limit=2):
     question is asked until the ask budget runs out -- which is precisely what
     it did: two identical readset panels, then a gate with no readset in it.
     """
-    from . import intake as _intake
-    from . import slots as _slots
+    from ..pipelines import intake as _intake
+    from ..pipelines import slots as _slots
 
     stated = _intake.read(_spoken_join(said))
     # project_dir is intake's, not slots.gaps()' -- gaps() has never asked
@@ -1050,13 +1050,13 @@ def _gen_block(task, feedback=(), answers=()):
 
 def _intake_files(text):
     """intake.find_files, imported lazily to keep this module's import cheap."""
-    from . import intake as _intake
+    from ..pipelines import intake as _intake
     return _intake.find_files(text)
 
 
 def _spoken_join(parts):
     """Several messages, each stripped of its appended context, then joined."""
-    from . import intake as _intake
+    from ..pipelines import intake as _intake
     return " ".join(_intake.spoken(p) for p in parts)
 
 

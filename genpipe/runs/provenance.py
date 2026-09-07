@@ -45,8 +45,8 @@ Standard library only, like gate.py, modify.py and slots.py.
 """
 import os
 
-from . import gate
-from . import intake
+from ..gate import rules as gate
+from ..pipelines import intake
 
 # WHICH KEYS ARE QUOTED, and what that is and is not.
 #

@@ -22,7 +22,7 @@ import tempfile
 
 from harness import Report
 
-from genpipe import runs
+from genpipe.runs import registry as runs
 
 
 def make_job_list(path, rows):

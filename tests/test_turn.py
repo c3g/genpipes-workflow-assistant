@@ -47,11 +47,11 @@ import tempfile
 from harness import (Report, ScriptedLLM, execute_block, solution,
                      submission_environment)
 
-from genpipe import agent as agent_module
-from genpipe import capabilities
-from genpipe import display
-from genpipe import fakecluster
-from genpipe import runs as runs_store
+from genpipe.agent import graph as agent_module
+from genpipe.agent import capabilities
+from genpipe.terminal import display
+from genpipe.dev import fakecluster
+from genpipe.runs import registry as runs_store
 from genpipe import cli
 from genpipe.cli import build_agent
 

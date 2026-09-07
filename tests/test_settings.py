@@ -16,7 +16,7 @@ import tempfile
 
 from harness import Report
 
-from genpipe import settings
+from genpipe.environment import settings
 
 
 def main():

@@ -10,7 +10,7 @@ the Python module, activates the venv, and runs this.
 # that reads the environment, not after. settings.load() never overwrites a
 # variable that is already set, so start_agent.sh's own `source .env` and an
 # exported key in somebody's shell both still win.
-from . import settings
+from .environment import settings
 
 settings.load()
 

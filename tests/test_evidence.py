@@ -42,7 +42,9 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from genpipe import diagnosis, runs, slots
+from genpipe.gate import diagnosis
+from genpipe.runs import registry as runs
+from genpipe.pipelines import slots
 from tests.harness import Report
 
 

@@ -30,7 +30,7 @@ done
 #
 # This app runs on a cluster with Lmod and GenPipes available as modules. That
 # is not incidental: the model's own commands are `module load
-# mugqic/genpipes/6.1.1 && genpipes ...` (see genpipe/genpipes.md), so a machine
+# mugqic/genpipes/6.1.1 && genpipes ...` (see genpipe/pipelines/genpipes.md), so a machine
 # with no module system cannot run this even if the Python half installs
 # perfectly. Both checks below therefore STOP rather than continue.
 #
@@ -112,7 +112,7 @@ fi
 
 # The scheduler commands the app itself runs -- not the generated ones. sbatch
 # is reached through the approved script; squeue and sacct are what /check,
-# /jobs and /diagnose read a run's real state from (genpipe/runs.py).
+# /jobs and /diagnose read a run's real state from (genpipe/runs/registry.py).
 #
 # A WARNING rather than a stop, unlike the two above: with none of these the
 # assistant still generates, still gates, still reports on runs it has records

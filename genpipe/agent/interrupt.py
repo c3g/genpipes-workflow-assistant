@@ -88,20 +88,6 @@ class Muted:
         return getattr(self._stream, name)
 
 
-def muted_streams():
-    """Install the filter on stdout and stderr, once. Returns the stdout one.
-
-    Idempotent, and it must be: configure() runs more than once (A1 calls it at
-    construction and again from add_software), and wrapping a wrapper would
-    leave two filters disagreeing about who is muted.
-    """
-    if not isinstance(sys.stdout, Muted):
-        sys.stdout = Muted(sys.stdout)
-    if not isinstance(sys.stderr, Muted):
-        sys.stderr = Muted(sys.stderr)
-    return sys.stdout
-
-
 def shielded(call):
     """Wrap a callable so its stray printing never reaches the terminal, and so
     an interruption is reaped rather than abandoned.

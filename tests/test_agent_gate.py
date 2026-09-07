@@ -18,7 +18,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from genpipe.agent import GenpipeA1
+from genpipe.agent.graph import GenpipeA1
 
 # Bare instance: no __init__, so no LLM, no data lake, no API key needed.
 gate = object.__new__(GenpipeA1)

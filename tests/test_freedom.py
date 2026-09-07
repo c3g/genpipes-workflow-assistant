@@ -29,10 +29,12 @@ import sys
 
 from harness import Report
 
-from genpipe import capabilities, gate, modify, prep, runs, slots
-
-
-# Sentences that name pipelines, protocols, commands and failures, and select
+from genpipe.agent import capabilities
+from genpipe.gate import rules as gate
+from genpipe.gate import modify
+from genpipe.runs import prep
+from genpipe.runs import registry as runs
+from genpipe.pipelines import slots
 # none of them. Every one is a real shape from the issue reports.
 PROSE = [
     "should I use rnaseq or chipseq?",

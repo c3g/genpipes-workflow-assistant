@@ -24,7 +24,7 @@ import sys
 
 from harness import Report
 
-from genpipe import runs
+from genpipe.runs import registry as runs
 
 
 def record(**kw):

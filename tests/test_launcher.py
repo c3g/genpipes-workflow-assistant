@@ -36,7 +36,9 @@ import unicodedata
 
 from harness import Report
 
-from genpipe import preflight, runs, settings
+from genpipe.environment import preflight
+from genpipe.runs import registry as runs
+from genpipe.environment import settings
 
 ROOT = settings.ROOT
 LAUNCHER = ROOT / "start_agent.sh"
@@ -276,7 +278,7 @@ def main():
             not (ROOT / "web").exists(), )
     r.check("and nothing left in the tree imports one",
             not any("web.server" in f.read_text() or "from web " in f.read_text()
-                    for f in (ROOT / "genpipe").glob("*.py")), )
+                    for f in (ROOT / "genpipe").rglob("*.py")), )
     for gone in ("uvicorn", "fastapi", "web/server.py", "web/index.html",
                  "browser front end"):
         r.check(f"the README no longer documents {gone!r}", gone not in readme, )

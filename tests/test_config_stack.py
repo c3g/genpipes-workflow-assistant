@@ -25,9 +25,9 @@ import tempfile
 
 from harness import Report
 
-from genpipe import gate
-from genpipe import intake
-from genpipe import modify
+from genpipe.gate import rules as gate
+from genpipe.pipelines import intake
+from genpipe.gate import modify
 
 
 # The command from the report, in the shape the model actually writes it: four

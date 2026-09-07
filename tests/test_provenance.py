@@ -36,7 +36,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from genpipe import provenance
+from genpipe.runs import provenance
 from tests.harness import Report
 
 

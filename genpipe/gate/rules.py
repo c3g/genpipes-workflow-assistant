@@ -35,7 +35,7 @@ import re
 import shlex
 import textwrap
 
-from . import slots
+from ..pipelines import slots
 
 # The phrase a rejection always renders into the transcript.
 #

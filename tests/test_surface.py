@@ -33,9 +33,10 @@ def main():
     os.environ["GENPIPE_FAKE_STATE"] = "failed-oom"
     os.environ.setdefault("ANTHROPIC_API_KEY", "sk-ant-devmode-placeholder")
 
-    from genpipe import fakecluster
+    from genpipe.dev import fakecluster
     fakecluster.activate("failed-oom")
-    from genpipe import cli, runs
+    from genpipe import cli
+    from genpipe.runs import registry as runs
 
     r = Report("surface: one table, and every command in it works")
 
@@ -184,7 +185,7 @@ def main():
     r.check("filed with the deciding verbs",
             [g for n, _, _, g in cli.help_rows() if n == "relaunch"]
             == ["deciding"])
-    from genpipe import display
+    from genpipe.terminal import display
     r.check("but it is in no state's generic verb table",
             not any("/relaunch" in str(v) for v in display._VERBS.values()),
             display._VERBS)
@@ -204,7 +205,7 @@ def main():
     # picker or offered by completion, /relaunch <name> accepts it -- unless
     # the scheduler moved in between, which is revalidated at invocation.
     import inspect
-    from genpipe import relaunch as relaunch_mod
+    from genpipe.gate import relaunch as relaunch_mod
     picker_src = inspect.getsource(cli._pick_relaunch)
     r.check("the picker asks relaunch.candidates",
             "relaunch.candidates" in picker_src, picker_src)
@@ -287,7 +288,7 @@ def main():
             "self.registry.get(name)" in fill or "agent.registry.get(name)" in fill,
             "registry.get(name)")
 
-    from genpipe import override
+    from genpipe.gate import override
     r.check("path_for takes the flag at all",
             "fresh" in inspect.signature(override.path_for).parameters)
 

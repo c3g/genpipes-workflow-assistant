@@ -16,7 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ.setdefault("COLUMNS", "106")
 os.environ.setdefault("LINES", "40")
 
-from genpipe import display, ui   # noqa: E402  (after COLUMNS is set)
+from genpipe.terminal import display
+from genpipe.terminal import ui
 
 display.banner(source=os.environ.get("GENPIPE_LLM_SOURCE", "anthropic"),
                model=os.environ.get("GENPIPE_MODEL", "claude-sonnet-5"))

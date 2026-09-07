@@ -34,14 +34,14 @@ from harness import (Report, ScriptedLLM, execute_block, solution,
                      submission_environment)
 
 from genpipe import cli
-from genpipe import display
-from genpipe import fakecluster
-from genpipe import gate
-from genpipe import modify
-from genpipe import override
-from genpipe import relaunch
-from genpipe import runs as runs_store
-from genpipe import slots
+from genpipe.terminal import display
+from genpipe.dev import fakecluster
+from genpipe.gate import rules as gate
+from genpipe.gate import modify
+from genpipe.gate import override
+from genpipe.gate import relaunch
+from genpipe.runs import registry as runs_store
+from genpipe.pipelines import slots
 from genpipe.cli import build_agent
 
 

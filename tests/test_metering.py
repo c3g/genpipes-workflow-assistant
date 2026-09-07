@@ -14,7 +14,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from genpipe import metering
+from genpipe.agent import metering
 from tests.harness import Report
 
 

@@ -35,7 +35,10 @@ import sys
 
 from harness import Report
 
-from genpipe import modify, prep, slots, usage
+from genpipe.gate import modify
+from genpipe.runs import prep
+from genpipe.pipelines import slots
+from genpipe.pipelines import usage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURES = os.path.join(HERE, "fixtures", "help")
@@ -49,7 +52,8 @@ def helptext(pipeline):
         return f.read()
 
 
-MANIFEST = os.path.join(os.path.dirname(HERE), "genpipe", "genpipes_facts.json")
+MANIFEST = os.path.join(os.path.dirname(HERE), "genpipe", "pipelines",
+                        "genpipes_facts.json")
 
 
 def manifest():

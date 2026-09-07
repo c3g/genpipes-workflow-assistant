@@ -22,7 +22,7 @@ import sys
 
 from harness import Report
 
-from genpipe import theme
+from genpipe.terminal import theme
 
 # The backgrounds theme.py's docstring commits to. Kept here as the thing the
 # numbers are asserted against, so the claim in the documentation and the check

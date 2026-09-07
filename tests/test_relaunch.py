@@ -26,7 +26,7 @@ on the diagnosis, and the review screen is where somebody acts on it.
 
 EVERYTHING HERE IS SYNTHETIC EXCEPT THE STEP RANGE. Run names, readsets and
 paths are invented. The dnaseq/somatic_fastpass range is real, read from
-genpipe/genpipes_facts.json, because "the range comes from the generated facts
+genpipe/pipelines/genpipes_facts.json, because "the range comes from the generated facts
 and not from a model" is one of the claims under test and a fake range would
 prove nothing about it.
 
@@ -42,13 +42,13 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from harness import Report
-from genpipe import diagnosis
-from genpipe import gate
-from genpipe import modify
-from genpipe import override
-from genpipe import relaunch
-from genpipe import runs
-from genpipe import slots
+from genpipe.gate import diagnosis
+from genpipe.gate import rules as gate
+from genpipe.gate import modify
+from genpipe.gate import override
+from genpipe.gate import relaunch
+from genpipe.runs import registry as runs
+from genpipe.pipelines import slots
 
 
 COMMAND = (

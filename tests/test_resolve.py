@@ -28,8 +28,8 @@ import tempfile
 
 from harness import Report
 
-from genpipe import fakecluster
-from genpipe import runs
+from genpipe.dev import fakecluster
+from genpipe.runs import registry as runs
 
 GENPIPES = "module load mugqic/genpipes/6.1.1 && genpipes"
 

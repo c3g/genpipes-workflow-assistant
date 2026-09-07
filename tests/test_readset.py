@@ -22,7 +22,7 @@ import tempfile
 
 from harness import Report
 
-from genpipe import readset
+from genpipe.pipelines import readset
 
 
 def main():

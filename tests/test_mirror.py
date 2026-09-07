@@ -21,7 +21,7 @@ import sys
 
 from harness import Report
 
-from genpipe import mirror
+from genpipe.gate import mirror
 
 
 # The exact shape from the bug report: `genpipes dnaseq`, one flag per line,
@@ -52,7 +52,7 @@ def _continuation_checks(r):
     nothing else. Approving what you were not shown is the one failure the gate
     exists to prevent.
     """
-    from genpipe import gate
+    from genpipe.gate import rules as gate
 
     class M:
         def __init__(self, content):

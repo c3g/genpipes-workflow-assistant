@@ -28,9 +28,9 @@ import tempfile
 
 from harness import Report
 
-from genpipe import modify
-from genpipe import override
-from genpipe import runs
+from genpipe.gate import modify
+from genpipe.gate import override
+from genpipe.runs import registry as runs
 
 
 PROPOSAL = {

@@ -86,22 +86,22 @@ import sqlite3
 import uuid
 import json
 import datetime
-from . import diagnosis
-from . import provenance
-from . import display
+from ..gate import diagnosis
+from ..runs import provenance
+from ..terminal import display
 from . import capabilities as capability_table
-from . import gate
-from . import modify
-from . import intake
+from ..gate import rules as gate
+from ..gate import modify
+from ..pipelines import intake
 # Aliased, because langgraph exports a function called `interrupt` -- the
 # primitive the gate pauses with -- and this module is about ctrl-c. Two
 # genuinely different things with one obvious name; the import below would
 # otherwise shadow whichever came second, and it did.
 from . import interrupt as interrupting
-from . import override
-from . import preflight
-from . import runs as runs_store
-from . import slots as slot_table
+from ..gate import override
+from ..environment import preflight
+from ..runs import registry as runs_store
+from ..pipelines import slots as slot_table
 from . import telemetry
 import time
 import warnings

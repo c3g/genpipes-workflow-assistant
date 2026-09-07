@@ -68,11 +68,11 @@ import os
 import re
 import shlex
 
-from . import gate
+from . import rules as gate
 from . import modify
 from . import override
-from . import runs
-from . import slots as slot_table
+from ..runs import registry as runs
+from ..pipelines import slots as slot_table
 
 # Why a revision exists, recorded on it. One string, because /history reads it
 # and a phrase somebody rewrites is a phrase that stops matching.

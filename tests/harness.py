@@ -58,7 +58,7 @@ def submission_environment():
     in this process is invisible to them by construction, and the assertion
     below states that so the property cannot be lost quietly.
     """
-    from genpipe import preflight
+    from genpipe.environment import preflight
 
     os.environ.setdefault("RAP_ID", FAKE_RAP_ID)
     # The environment we just built really is submission-capable...
@@ -120,7 +120,7 @@ class Report:
 # ran on past the branch they existed to exercise and the suite reported a
 # stale value instead of a failure. A fixture that quietly agrees with itself
 # is worse than one that breaks loudly.
-from genpipe.gate import REJECTION_MARK as _REJECTION_MARK
+from genpipe.gate.rules import REJECTION_MARK as _REJECTION_MARK
 
 
 class ScriptedLLM:

@@ -39,7 +39,7 @@ exercise is about, and the output keeps the four apart:
 Run it on a machine with GenPipes loaded:
 
     module load genpipes
-    python tools/genpipes_facts.py > genpipe/genpipes_facts.json
+    python tools/genpipes_facts.py > genpipe/pipelines/genpipes_facts.json
 
 It imports GenPipes and calls its argparser() classmethods. It runs no
 pipeline, submits nothing, and reads no data.

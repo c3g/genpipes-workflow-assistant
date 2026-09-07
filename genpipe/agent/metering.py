@@ -37,7 +37,7 @@ so a session on another provider passes straight through.
 import re
 import time
 
-from . import diagnosis
+from ..gate import diagnosis
 
 # The minimum a cache breakpoint is worth. Anthropic will not cache a prefix
 # shorter than about 1024 tokens and returns an error rather than ignoring the

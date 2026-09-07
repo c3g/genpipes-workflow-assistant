@@ -47,7 +47,7 @@ and never needed an agent -- and the one property they now exist to guarantee,
 that a mention is never recorded as a selection, is exactly the sort that
 should be checked on every push.
 """
-from . import intake
+from ..pipelines import intake
 
 # Rows nobody should ever be asked about. A run with no -s runs every step, and
 # the cluster ini for the machine you are logged into is not a decision -- it is

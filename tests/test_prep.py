@@ -35,7 +35,8 @@ import tempfile
 
 from harness import Report
 
-from genpipe import intake, prep
+from genpipe.pipelines import intake
+from genpipe.runs import prep
 
 
 def main():

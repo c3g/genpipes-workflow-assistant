@@ -25,9 +25,9 @@ from contextlib import redirect_stdout
 
 from harness import Report
 
-from genpipe import display
-from genpipe import runs
-from genpipe import theme
+from genpipe.terminal import display
+from genpipe.runs import registry as runs
+from genpipe.terminal import theme
 
 # The width /check's cause block reserves for its label column.
 _CAUSE_W = display._CAUSE_LABEL_W + 2
@@ -1275,7 +1275,7 @@ def main():
 
     # intake.brief appends what it could establish about the request. It is for
     # the model; showing it back reads as if they had typed an inventory.
-    from genpipe import intake
+    from genpipe.pipelines import intake
     briefed = drawn(display.render, HumanMessage(
         intake.brief("run rnaseq stringtie with readset.tsv", ".")))
     r.contains("their own words are shown", briefed, "run rnaseq stringtie")
@@ -1294,7 +1294,7 @@ def main():
     # ---------------------------------------------------------------- #
     r.section("environment findings, and the gate's refusal to offer approval")
 
-    from genpipe import preflight
+    from genpipe.environment import preflight
 
     r.equal("a sound environment prints nothing",
             drawn(display.environment, []).strip(), "")
@@ -1332,7 +1332,7 @@ def main():
     # the six answers they had already given were three screens up.
     r.section("filling a row keeps the command, and the answers so far, in view")
 
-    from genpipe import mirror
+    from genpipe.gate import mirror
     m = mirror.read("genpipes dnaseq -t somatic_fastpass -s 1-5 -g cmd.sh",
                     name="pouletrun")
 
@@ -1809,8 +1809,8 @@ def main():
             re.sub(r"\033\[[0-9;]*[A-Za-z]", "", blocked))
 
     # The mirror's pending state: bold+underline, never red.
-    from genpipe import mirror as _mirror
-    from genpipe import modify
+    from genpipe.gate import mirror as _mirror
+    from genpipe.gate import modify
     m = _mirror.from_slots(proposal, name="patient-42")
     rows = "\n".join(display.mirror_lines(m, pending=["protocol"]))
     if colour:
@@ -2733,7 +2733,7 @@ def main():
     # description, which is the same sentence repeated down the list -- and it
     # said which keys without saying which way, which is the half somebody
     # needs at the moment of pressing one.
-    from genpipe import mirror as _mirror
+    from genpipe.gate import mirror as _mirror
     _prop = {"slots": {"pipeline": "dnaseq", "protocol": "somatic_fastpass",
                        "inis": ["dnaseq.base.ini", "rorqual.ini",
                                 "dnaseq.cancer.ini", "override_walltime.ini"]}}

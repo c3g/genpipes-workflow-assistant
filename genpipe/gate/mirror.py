@@ -44,7 +44,7 @@ checkable in CI without installing biomni.
 import re
 import shlex
 
-from .gate import LONG_FORM, invocation
+from .rules import LONG_FORM, invocation
 from .modify import FLAG_OF, ROWS, SLOT_OF
 
 # Flags that carry no /modify row but are still part of what is about to run.

@@ -2,8 +2,8 @@ name: tests
 
 # TWO JOBS, split by what they have to install rather than by what they cover.
 #
-# `offline` is the fast one: every module in the genpipe package except agent.py
-# and cli.py was deliberately kept free of biomni, so these need no pinned agent
+# `offline` is the fast one: every module in the genpipe package except
+# agent/graph.py and cli.py was deliberately kept free of biomni, so these need no pinned agent
 # stack, no API key and no cluster, and they answer in seconds.
 #
 # `agent` installs biomni==0.0.8 and its pinned langgraph and runs the suites
@@ -125,7 +125,7 @@ jobs:
 
       - name: Intake, slots, and the grammar they must agree with
         # Also the tripwire on genpipes.md's size, and the check that the ini
-        # table in slots.py still matches the one in genpipes.md. They are the
+        # table in pipelines/slots.py still matches the one in genpipes.md. They are
         # same knowledge written twice and nothing else stops them drifting.
         run: python tests/test_intake.py
 
@@ -138,7 +138,7 @@ jobs:
         run: python tests/test_freedom.py
 
       - name: GenPipes' own parsers, against the table that describes them
-        # Compares slots.py to genpipe/genpipes_facts.json, which is generated
+        # Compares pipelines/slots.py to pipelines/genpipes_facts.json, generated
         # from a real install by tools/genpipes_facts.py. The table is still
         # what the product reads -- it has to work on a machine with no
         # GenPipes -- but it can no longer drift from the software silently.
@@ -200,7 +200,7 @@ jobs:
         # A stdlib-only module that quietly grows a heavy import would break CI
         # in a confusing way later; catching it as its own step names the cause.
         run: |
-          python -c "from genpipe import gate, runs, fakecluster, display, preflight, slots, intake, ui, modify, prep, readset, theme, settings; print('ok')"
+          python -c "from genpipe.environment import settings, preflight; from genpipe.pipelines import slots, usage, readset, intake; from genpipe.runs import registry, prep, provenance; from genpipe.gate import rules, modify, mirror, override, diagnosis, relaunch; from genpipe.terminal import display, ui, theme; from genpipe.agent import capabilities, interrupt, telemetry, metering; from genpipe.dev import fakecluster; print('ok')"
           python -c "import genpipe, sys; assert 'biomni' not in sys.modules; print('no biomni')"
 
   agent:
@@ -231,7 +231,7 @@ jobs:
           cache: pip
 
       - name: The pinned agent stack
-        # requirements.txt exactly, because agent.py reaches into LangGraph's
+        # requirements.txt exactly, because agent/graph.py reaches into LangGraph's
         # snapshot/interrupt internals and those are not a stable API across
         # versions. Nothing here needs an API key: every suite below drives a
         # scripted model.

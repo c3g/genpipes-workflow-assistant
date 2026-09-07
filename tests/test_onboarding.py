@@ -20,7 +20,9 @@ from contextlib import redirect_stdout
 
 from harness import Report
 
-from genpipe import cli, display, settings
+from genpipe import cli
+from genpipe.terminal import display
+from genpipe.environment import settings
 
 
 def drawn(fn, *args, **kwargs):

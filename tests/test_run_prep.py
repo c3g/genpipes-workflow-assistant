@@ -40,9 +40,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from harness import Report
 from genpipe import cli
-from genpipe import intake
-from genpipe import prep
-from genpipe import ui
+from genpipe.pipelines import intake
+from genpipe.runs import prep
+from genpipe.terminal import ui
 
 
 def drawn(fn, *args, **kwargs):
@@ -288,7 +288,7 @@ def main():
 
         # ---------------------------------------------------------------- #
         r.section("/verbose flips, rather than always meaning on")
-        from genpipe import display as disp
+        from genpipe.terminal import display as disp
         was_verbose = disp.VERBOSE
         try:
             disp.set_verbose(False)

@@ -13,7 +13,7 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from genpipe import preflight
+from genpipe.environment import preflight
 from harness import Report
 
 r = Report("preflight")

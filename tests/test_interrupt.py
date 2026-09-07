@@ -11,7 +11,7 @@ THE BUG THIS SUITE IS ABOUT. Interrupting a turn used to look like a crash:
 
 Three separate defects in one screen. The stack and the CompletedProcess are
 biomni's worker thread printing into a terminal the main thread had already
-taken back (genpipe/interrupt.py explains the race). "Stopped." reads as a
+taken back (genpipe/agent/interrupt.py explains the race). "Stopped." reads as a
 failure when nothing failed. And "Nothing reached the scheduler" was printed
 unconditionally by a handler that had checked nothing -- which is fine on the
 turn path and wrong during /approve, where an interrupt can land after the
@@ -29,8 +29,8 @@ import time
 
 from harness import Report
 
-from genpipe import interrupt
-from genpipe import runs
+from genpipe.agent import interrupt
+from genpipe.runs import registry as runs
 
 
 # What biomni prints from inside its worker when a command exits non-zero. Not
@@ -252,7 +252,7 @@ def _read_only_claim(r):
     about the INTERRUPTION -- it reads as though the diagnosis might have put
     work on the cluster.
     """
-    from genpipe import capabilities
+    from genpipe.agent import capabilities
 
     # cli.py is not importable here -- this suite runs in the offline CI job,
     # which installs no biomni -- so the command list is read as SOURCE. What

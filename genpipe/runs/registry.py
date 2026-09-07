@@ -50,7 +50,7 @@ import re
 import shutil
 import subprocess
 
-from . import usage
+from ..pipelines import usage
 
 # ---------------------------------------------------------------------------
 # Job states. Slurm's vocabulary, not ours -- these strings are what sacct

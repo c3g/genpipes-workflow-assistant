@@ -33,11 +33,11 @@ from harness import (Report, ScriptedLLM, execute_block, solution,
                      submission_environment)
 
 from genpipe import cli
-from genpipe import display
-from genpipe import fakecluster
-from genpipe import gate
-from genpipe import modify
-from genpipe import runs as runs_store
+from genpipe.terminal import display
+from genpipe.dev import fakecluster
+from genpipe.gate import rules as gate
+from genpipe.gate import modify
+from genpipe.runs import registry as runs_store
 from genpipe.cli import build_agent
 
 GEN = ("module load mugqic/genpipes/6.1.1 && genpipes rnaseq -t stringtie "

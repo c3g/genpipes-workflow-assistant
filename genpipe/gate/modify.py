@@ -43,13 +43,13 @@ on every push.
 import os
 import re
 
-from . import gate
+from . import rules as gate
 # For the -c row's ranking only: intake owns what an ini FILE is (it is the
 # module that reads the directory), and the panel must describe the candidates
 # the same way the scan ordered them. intake imports slots and nothing else
 # from this package, so the dependency runs one way.
-from . import intake
-from . import slots
+from ..pipelines import intake
+from ..pipelines import slots
 
 # Rows the gate will offer to change, in the order they are offered. `name`
 # comes first because it is the row where nothing happens to the run -- opening
@@ -2135,14 +2135,6 @@ def cursor_of(entries, row):
         if entry.pick is not None and entry.row == row:
             return entry.pick
     return 0
-
-
-def first_choice(entries):
-    """The index of the first choice of the open row, or None if it has none."""
-    for entry in entries:
-        if entry.kind == CHOICE and entry.pick is not None:
-            return entry.pick
-    return None
 
 
 # ---------------------------------------------------------------------------

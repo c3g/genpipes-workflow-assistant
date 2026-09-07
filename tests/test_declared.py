@@ -26,8 +26,8 @@ would be testing the thing this architecture exists to not have.
 """
 from harness import Report
 
-from genpipe import gate
-from genpipe import modify
+from genpipe.gate import rules as gate
+from genpipe.gate import modify
 
 
 BEFORE = ["$GENPIPES_INIS/dnaseq/dnaseq.base.ini",

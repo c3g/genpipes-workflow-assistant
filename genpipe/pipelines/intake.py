@@ -27,7 +27,7 @@ silence: silence gets asked about, a confident wrong guess does not.
 import os
 import re
 
-from . import preflight
+from ..environment import preflight
 from . import slots
 
 # Longest first, so rnaseq_denovo_assembly is not matched as rnaseq. Underscores
@@ -322,7 +322,7 @@ def read_trace(path):
     name = os.path.basename(str(path or ""))
     if not _TRACE_INI.search(name):
         return None
-    from . import gate                # for one command parser, not two
+    from ..gate import rules as gate                # for one command parser, not two
 
     found = {"path": str(path), "pipeline": "", "protocol": "", "stamp": "",
              "script": "", "command": ""}
@@ -330,7 +330,7 @@ def read_trace(path):
     if named:
         # runs.py owns the CamelCase -> flag-value mapping; this is the same
         # filename convention read from the same direction.
-        from . import runs as runs_store
+        from ..runs import registry as runs_store
         key = named.group("pipeline").lower()
         found["pipeline"] = runs_store._PIPELINE_FROM_FILE.get(key, key)
         found["protocol"] = named.group("protocol")

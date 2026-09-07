@@ -33,9 +33,9 @@ import tempfile
 from harness import (Report, ScriptedLLM, execute_block, solution,
                      submission_environment)
 
-from genpipe import display
-from genpipe import fakecluster
-from genpipe import runs as runs_store
+from genpipe.terminal import display
+from genpipe.dev import fakecluster
+from genpipe.runs import registry as runs_store
 
 # Never let this test's fixtures near the real .env: cli.py writes to
 # ENV_PATH when a key or model is set, and a stray write would clobber a live

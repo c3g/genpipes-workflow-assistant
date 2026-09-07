@@ -68,16 +68,20 @@ import unicodedata
 # at import time and loses the moment the def is executed, so every later
 # reference resolves to the renderer and any attribute lookup on it fails
 # quietly inside a try. Same shape as agent.py's `interrupt as interrupting`.
-from . import capabilities as capability_table
-from . import gate as gate_rules
-from . import mirror
-from . import modify
+from ..agent import capabilities as capability_table
+from ..gate import rules as gate_rules
+from ..gate import mirror
+from ..gate import modify
 # Stdlib-only, like this module: the status vocabulary lives with the registry
 # that writes it, so a renderer cannot invent a fifth outcome the store has
 # never heard of.
-from . import runs
+from ..runs import registry as runs
 # The palette, and the rule for choosing one. Stdlib-only like this module.
 from . import theme
+# For ROOT alone. The checkout path is arithmetic over __file__, and doing it
+# in two places is how the two answers drift apart the next time a module
+# moves -- so it is counted once, in the module that already owns it.
+from ..environment import settings
 
 # ---------------------------------------------------------------------------
 # ANSI escape codes. \033[<n>m sets an attribute; \033[0m clears everything.
@@ -764,7 +768,7 @@ def banner(source=None, model=None):
     returning = bool((os.environ.get("GENPIPE_USER") or "").strip())
     # The checkout, not the package directory: what someone reads off the
     # banner is the thing they would cd into or git pull.
-    path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    path = str(settings.ROOT)
     # terminal_cols(), not shutil: shutil consults $COLUMNS first, and a
     # $COLUMNS exported once by a login shell and never updated is exactly the
     # stale width this whole module avoids. The banner was the last reader of
@@ -3308,13 +3312,6 @@ def reconciled(settled):
     print()
 
 
-def post_reject(name):
-    """The counterpart for a rejection. Split out from post_approve, which no
-    longer takes a boolean: the two messages had nothing in common but a bar."""
-    print()
-    print(f"  {DIM}\u258c {BOLD}{name}{RESET}  {DIM}\u00b7{RESET}  "
-          f"{DIM}rejected, feedback sent{RESET}")
-    print()
 # ---------------------------------------------------------------------------
 # Run status. GenPipes' log_report prints a flat list where a failure reads with
 # exactly the same weight as a success, which is the wrong way round.
@@ -3339,13 +3336,13 @@ _CAUSE_NAME_W = 34
 # Imported, not restated. These lived here as a second copy of runs.BAD_STATES
 # and runs.BROKE_STATES, which is two literals that have to be edited together
 # forever and will not be. runs.py is stdlib-only, so this costs nothing.
-from .runs import (BAD_STATES as _BAD, BROKE_STATES as _BROKE,             # noqa: E402
+from ..runs.registry import (BAD_STATES as _BAD, BROKE_STATES as _BROKE,             # noqa: E402
                    ACTIVE_STATES)
 # The step-list statuses, imported rather than restated. no_step_list() picks
 # its first line from one of them, and a second copy of the vocabulary here
 # would be a second thing to keep in step with the parser that produces it.
-from .modify import (STEPS_AMBIGUOUS, STEPS_UNPARSEABLE)                 # noqa: E402
-from .runs import (HELD_BUCKET, LAPSED_BUCKET, ACTIVE_BUCKET,             # noqa: E402
+from ..gate.modify import (STEPS_AMBIGUOUS, STEPS_UNPARSEABLE)                 # noqa: E402
+from ..runs.registry import (HELD_BUCKET, LAPSED_BUCKET, ACTIVE_BUCKET,             # noqa: E402
                    ATTENTION_BUCKET,
                    FINISHED_BUCKET, UNAVAILABLE_BUCKET, CANCELLED_TAG,
                    list_bucket, list_line, list_tag)
@@ -5245,47 +5242,6 @@ def renamed(old, new):
     print()
 
 
-def now_required(rows):
-    """Rows a change just made mandatory, announced before they are asked.
-
-    Announced as a set, ahead of the prompts, rather than arriving one at a
-    time. Being asked three unexpected questions in a row feels like a form that
-    will not end; being told "changing the pipeline means three things have to
-    move, here they are" is the same three questions with a reason attached, and
-    the reason is what makes them answerable.
-    """
-    if not rows:
-        return
-    print()
-    n = len(rows)
-    print(f"  {RED}▌{RESET} {BOLD}{n} more {'answer' if n == 1 else 'answers'} "
-          f"needed{RESET}  {DIM}·{RESET}  {DIM}that change invalidated "
-          f"{'it' if n == 1 else 'them'}{RESET}")
-    print(f"  {RED}▌{RESET}")
-    for row, why in rows.items():
-        print(f"  {RED}▌{RESET}   {RED}{row:<12}{RESET}{GREY}{why}{RESET}")
-    print()
-
-
-def still_required(rows):
-    """Rows that were asked, left unanswered, and still matter.
-
-    Not a refusal. The change goes through, because a flow that will not let you
-    out is worse than a run you were warned about -- and GenPipes' own
-    generation is the authoritative check, which will name exactly what it
-    rejected. This is the warning that makes that rejection legible when it
-    comes.
-    """
-    if not rows:
-        return
-    print()
-    print(f"  {AMBER}▌{RESET} {BOLD}left unanswered{RESET}  {DIM}·{RESET}  "
-          f"{DIM}generation may refuse this{RESET}")
-    for row, why in rows.items():
-        print(f"  {AMBER}▌{RESET}   {AMBER}{row:<12}{RESET}{GREY}{why}{RESET}")
-    print()
-
-
 def overrides(name, rows, path):
     """What the private override ini is about to say, before it is written.
 
@@ -5510,15 +5466,6 @@ def prepared_retry(original, new, standing, applied=(), scope="",
 # is already drawn on the row it belongs to, `old -> new` in green, which is
 # nearer the thing it describes than any separate list can be. What follows the
 # panel now is the gate, which is the review and the authorisation at once.
-
-def reading_as(name, text):
-    """Prose at the gate, and how it was understood. Printed before anything
-    acts on it, so a misreading is visible while it is still cheap."""
-    print()
-    print(f"  {DIM}▌ Reading that as a change to {RESET}{WHITE}{name}{RESET}"
-          f"{DIM}: {text}{RESET}")
-    print()
-
 
 def scan_results(root, found, added=(), skipped=(), restored=()):
     """What /scan discovered, and what happened to each of them.

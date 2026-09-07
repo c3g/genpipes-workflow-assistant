@@ -48,7 +48,12 @@ list is resolved against it).
 import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+# The checkout, counted from this file: genpipe/environment/settings.py,
+# so three parents up. Anything that moves this module has to move this
+# number with it -- .env, .env.example, requirements.txt and start_agent.sh
+# are all resolved against it, and getting it wrong points them at the
+# package directory without raising anything.
+ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PATH = ROOT / ".env"
 
 # What the file is allowed to define. An allow-list rather than "whatever is in

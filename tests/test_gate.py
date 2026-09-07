@@ -22,7 +22,7 @@ import sys
 
 from harness import Report
 
-from genpipe import gate as g
+from genpipe.gate import rules as g
 
 
 class Msg:

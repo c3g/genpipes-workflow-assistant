@@ -19,9 +19,9 @@ import sys
 
 from harness import Report
 
-from genpipe import ui
-from genpipe.slots import Option
-from genpipe.ui import Field, _Line, option_lines
+from genpipe.terminal import ui
+from genpipe.pipelines.slots import Option
+from genpipe.terminal.ui import Field, _Line, option_lines
 
 
 def plain(lines):
@@ -327,7 +327,7 @@ def main():
     # terminal fails to send them. Shift+arrows are accepted where a terminal
     # does send them and are deliberately NOT advertised -- see
     # modify.REORDER_KEYS.
-    from genpipe import modify as _modify
+    from genpipe.gate import modify as _modify
     r.equal("[ moves an ini earlier", _modify.reorder_key("["), -1)
     r.equal("] moves it later", _modify.reorder_key("]"), 1)
     r.equal("shift+up is accepted too", _modify.reorder_key("shift-up"), -1)
