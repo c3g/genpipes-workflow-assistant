@@ -340,8 +340,8 @@ def main():
 
         # ================================================================== #
         r.section("a task is named at the gate, without being asked")
-        # The project directory is named explicitly. Phase 1 (AGENT-FIXES.md
-        # defect 1) stopped intake from treating the process's own launch
+        # The project directory is named explicitly. The phantom-design.tsv
+        # fix stopped intake from treating the process's own launch
         # directory as an implicit project directory -- discovery only ever
         # looks where the request points, never at cwd on its own -- so the
         # seeded readset/design here have to be pointed at the same way a real

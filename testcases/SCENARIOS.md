@@ -17,7 +17,7 @@ run is a real run — real generation, real ini layering, real `sbatch`, real jo
 IDs. Only the data and the walltimes are small.
 
 Where each scenario names the machinery it exercises, the module is in
-`genpipe/` — `gate.is_submission` is `genpipe/gate.py`, and so on.
+`genpipe/` — `gate.is_submission` is `genpipe/gate/rules.py`, and so on.
 
 ---
 

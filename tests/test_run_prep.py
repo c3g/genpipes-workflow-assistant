@@ -98,7 +98,7 @@ def main():
     try:
         open(os.path.join(data_dir, "myReadset.tsv"), "w").close()
         # A design.tsv in the process's OWN cwd -- not the named directory --
-        # must never surface. See AGENT-FIXES.md defect 1.
+        # must never surface -- the phantom-design.tsv defect.
         open(os.path.join(other_cwd, "design.tsv"), "w").close()
         os.chdir(other_cwd)
 

@@ -37,7 +37,9 @@ not true of the model, which agent.run() replays the entire thread to.
 
 WHAT IS LEFT is the one fact deterministic code consumes itself: which
 directories to search for candidate files, so intake never falls back to
-describing the process's own working directory (AGENT-FIXES.md defect 1).
+describing the process's own working directory (the phantom-design.tsv
+defect: a file lying in the launch directory offered as if it had been asked
+for).
 
 Standard library plus intake, which is also stdlib-only. track() and context()
 live HERE rather than in cli.py, where they used to, for the reason the whole
@@ -131,7 +133,8 @@ def context(directories):
 
     WHAT SURVIVES is provenance: the directories somebody has actually named,
     so intake has somewhere to look other than the process's own cwd
-    (AGENT-FIXES.md defect 1), and so a path mentioned four turns ago is still
+    (the phantom-design.tsv defect), and so a path mentioned four turns ago is
+    still
     on the table.
 
     It asserts nothing about them. Not that the data is there, not that one of

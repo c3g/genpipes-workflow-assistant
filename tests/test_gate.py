@@ -333,7 +333,7 @@ def main():
     r.section("build_proposal(): missing is the required-slot check, not "
               "just a display of what's present")
     # The two shapes that reached a real gate with something essential absent
-    # and nothing saying so -- see AGENT-FIXES.md / GATE-FIX.md.
+    # and nothing saying so, before build_proposal computed `missing` itself.
     dnaseq_no_readset = g.build_proposal(
         [Msg("<execute>genpipes dnaseq -t germline_snv -s 1-5 -d design.tsv "
              "-g cmd.sh</execute>")],

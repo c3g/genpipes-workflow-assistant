@@ -814,7 +814,7 @@ finally:
 # ========================================================================== #
 r.section("where the session is, without looking at what is in it")
 # THE BOUNDARY, as a test, because it is one line of code away from being the
-# old bug again. AGENT-FIXES.md defect 1a was brief() taking os.getcwd() as the
+# old bug again. The phantom design.tsv was brief() taking os.getcwd() as the
 # DISCOVERY ROOT: it listed that directory, bucketed anything named like a
 # readset or a design, and offered this repo's own committed design.tsv as a
 # candidate for whatever had been asked. 1594469 stopped it guessing a

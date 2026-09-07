@@ -547,7 +547,7 @@ def brief(text, directory=None, workdir=None):
     that distinction is the whole reason it is a parameter rather than an
     os.getcwd() call in here.
 
-    The defect this is careful about (AGENT-FIXES.md defect 1a) was passing cwd
+    The defect this is careful about -- the phantom design.tsv -- was passing cwd
     as the DISCOVERY ROOT: brief() listed it, bucketed anything named like a
     readset or a design, and offered the repo's own committed design.tsv as a
     candidate for whatever had been asked. The fix in 1594469 was to stop

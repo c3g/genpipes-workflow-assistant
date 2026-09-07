@@ -11,7 +11,7 @@ Biomni's nodes do not expose the token accounting the model API returns, and
 guessing at it from message length would be a number that looks precise and
 is not. What it measures is real: wall time, and how many times each node in
 the graph actually ran, which is the thing this codebase's own audit
-(AGENT-FIXES.md) identified as the visible cost -- one full model inference
+identified as the visible cost -- one full model inference
 per <execute> block, however small.
 """
 import os

@@ -455,7 +455,7 @@ def build_agent(path=None, llm=None, source=None):
     #    place a cache breakpoint, the provider's token counts and the malformed
     #    -tag repair can all be reached -- biomni's generate node builds its own
     #    SystemMessage and parses its own response inside one call, so a wrapper
-    #    around the node is too late for two of the three. See genpipe/metering.py.
+    #    around the node is too late for two of the three. See genpipe/agent/metering.py.
     agent.llm = metering.Metered(agent.llm, agent.telemetry)
 
     # 5. Switch off biomni's tool retriever, which is on by default.
@@ -2808,9 +2808,9 @@ def _cmd_telemetry(agent, args):
     what the provider says each model call cost.
 
     Two sources, and they answer different questions. The node timings come
-    from genpipe/telemetry.py and are off unless GENPIPE_TELEMETRY=1, because
+    from genpipe/agent/telemetry.py and are off unless GENPIPE_TELEMETRY=1, because
     recording them costs a dict append per graph step. The model rows come from
-    genpipe/metering.py, which is in the call path either way -- so the tokens
+    genpipe/agent/metering.py, which is in the call path either way -- so the tokens
     are reported whether or not the flag was set, and the flag is only about
     the graph's own bookkeeping.
     """
@@ -3479,7 +3479,7 @@ def _briefed(line, already_sent, directory=None):
     conversation (`prep.Preparation.directory`), or None. Never the process's
     cwd -- intake.brief() discovers nothing when it has nowhere established to
     look, rather than describing whatever happens to be on the floor where the
-    app was launched (AGENT-FIXES.md defect 1).
+    app was launched (the phantom-design.tsv defect).
     """
     # os.getcwd() as the RUN OUTPUT DIRECTORY, which is a fact about the
     # session, and never as a directory to search. intake.brief() states it and

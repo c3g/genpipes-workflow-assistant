@@ -43,6 +43,7 @@ from genpipe.environment import settings
 ROOT = settings.ROOT
 LAUNCHER = ROOT / "start_agent.sh"
 README = ROOT / "README.md"
+DOCS = ROOT / "docs"
 
 
 # Strings that would mean the launch path had been configured for one person.
@@ -82,6 +83,14 @@ def main():
     code = code_lines(text)
     body = "\n".join(code)
     readme = README.read_text()
+    # README plus docs/, as one corpus. The assertions below split into two
+    # kinds. "Is this override DOCUMENTED?" is about the promise agreeing with
+    # the script, and it does not matter which page carries it -- the README is
+    # a launch guide now and the reference tables live in docs/. "Is this the
+    # command somebody types?" is about the README specifically, because that
+    # is the page a new person reads, and those still assert on `readme`.
+    documented = readme + "\n" + "\n".join(
+        sorted(f.read_text() for f in DOCS.glob("*.md")))
     # Whitespace-collapsed, for the assertions that are about SENTENCES. The
     # README is hard-wrapped, so a phrase worth asserting on straddles a newline
     # whose position moves whenever a word above it changes; matching the raw
@@ -169,11 +178,11 @@ def main():
                      ("GENPIPE_SKIP_GENPIPES_CHECK", "launch without GenPipes")):
         r.check(f"{var} is read by the launcher ({why})",
                 f"${{{var}" in body, body)
-        r.contains(f"and documented in the README", readme, var)
+        r.contains(f"and documented for the reader", documented, var)
     r.check("the Python module has a default rather than being required",
             '"${GENPIPE_PYTHON_MODULE:-python/3.12.4}"' in body, body)
-    r.equal("and the README names the same default",
-            "python/3.12.4" in readme, True)
+    r.equal("and the documentation names the same default",
+            "python/3.12.4" in documented, True)
     # THE CONTRADICTION THIS CLOSES. The script used to tell people to edit its
     # own `module load` line while the README promised that nothing in it ever
     # needs editing. One of those had to go, and it was not the promise.
@@ -227,7 +236,7 @@ def main():
     # The four locations a person has to be able to tell apart, each named in
     # the README with the variable (or the absence of one) that moves it.
     for location in ("GENPIPE_AGENT_WORKDIR", "GENPIPE_VENV", "GENPIPE_ENV_FILE"):
-        r.contains(f"{location} is documented", readme, location)
+        r.contains(f"{location} is documented", documented, location)
 
     # ------------------------------------------------------------------ #
     r.section("only Rorqual is claimed, and nothing else is")
@@ -281,7 +290,8 @@ def main():
                     for f in (ROOT / "genpipe").rglob("*.py")), )
     for gone in ("uvicorn", "fastapi", "web/server.py", "web/index.html",
                  "browser front end"):
-        r.check(f"the README no longer documents {gone!r}", gone not in readme, )
+        r.check(f"the documentation no longer mentions {gone!r}",
+                gone not in documented, )
         r.check(f"and requirements.txt does not install for it ({gone!r})",
                 gone not in (ROOT / "requirements.txt").read_text(), )
     # The claim the product now makes, and the command that has to back it.

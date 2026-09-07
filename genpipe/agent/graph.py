@@ -680,7 +680,7 @@ def _quiet(node):
     """Wrap a graph node so its stray printing never reaches the terminal, and
     so ctrl-c reaps biomni's worker instead of orphaning it.
 
-    The whole of it lives in genpipe/interrupt.py, which is stdlib-only and so
+    The whole of it lives in genpipe/agent/interrupt.py, which is stdlib-only and so
     testable without installing biomni. This is the binding to a graph node --
     the one thing that module cannot know about.
     """
@@ -753,7 +753,7 @@ def _timed(node, kind, telemetry):
 
     This is where "one full model inference per <execute> block" (or per
     execute round) becomes a number instead of an impression from reading a
-    transcript -- see AGENT-FIXES.md and genpipe/telemetry.py. A no-op unless
+    transcript -- see genpipe/agent/telemetry.py. A no-op unless
     telemetry.enabled, so it costs nothing in normal use.
     """
     def timed(state):
@@ -859,7 +859,7 @@ class GenpipeA1(A1):
         #    printing ("parsing error...", a traceback per non-zero exit), the
         #    other two keep the conversation in a shape the Anthropic API
         #    accepts, and _timed records how long each actually took (see
-        #    genpipe/telemetry.py) -- a no-op unless telemetry is enabled.
+        #    genpipe/agent/telemetry.py) -- a no-op unless telemetry is enabled.
         generate = _timed(
             _quiet(_never_prefill(self.app.nodes["generate"].bound)),
             "generate", self.telemetry)
@@ -1801,7 +1801,7 @@ something you can do, do it rather than telling them what to type.
         The candidate files are read from the project directory named in what
         the user just said, at the moment the question is asked, not from
         anything cached at startup, and never from the process's own working
-        directory (AGENT-FIXES.md defect 1) -- a candidate pulled from wherever
+        directory (the phantom-design.tsv defect) -- a candidate pulled from wherever
         this process happens to be running is a fabrication, not a fact about
         the user's data.
         """
@@ -1887,7 +1887,7 @@ something you can do, do it rather than telling them what to type.
     @property
     def telemetry(self):
         """Call/timing counters for the generate/execute loop -- see
-        genpipe/telemetry.py. Off by default (GENPIPE_TELEMETRY=1 to enable);
+        genpipe/agent/telemetry.py. Off by default (GENPIPE_TELEMETRY=1 to enable);
         lazy for the same reason `registry` is: configure() runs during
         A1.__init__ and again from add_software(), and test_agent_gate.py
         builds a bare instance with object.__new__, no __init__ at all."""
@@ -4427,7 +4427,7 @@ something you can do, do it rather than telling them what to type.
         # made here. Without this the model was told a stack parsed at gate
         # time -- which for any run predating the flag_values fix is missing
         # entries, and was missing the one that mattered -- and had no way to
-        # see what any of those files actually say. See genpipe/provenance.py
+        # see what any of those files actually say. See genpipe/runs/provenance.py
         # for why this stops at presenting the three observations.
         cause = status.root_cause if status is not None else None
         if cause and cause.get("step"):
