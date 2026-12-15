@@ -35,6 +35,8 @@ import sys
 from harness import Report
 
 from genpipe.gate import modify
+from genpipe.gate import rules as gate
+from genpipe.pipelines import usage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURES = os.path.join(HERE, "fixtures", "help")
@@ -43,6 +45,15 @@ FIXTURES = os.path.join(HERE, "fixtures", "help")
 def helptext(name):
     with open(os.path.join(FIXTURES, f"{name}.txt")) as f:
         return f.read()
+
+
+def missing(pipeline, steps, text, extra=""):
+    """What the gate says a command lacks, given this --help text."""
+    proposal = gate.build_proposal(
+        [], "bash cmd.sh",
+        generated=f"genpipes {pipeline} -c base.ini -r readset.txt "
+                  f"{steps} {extra} -g cmd.sh")
+    return gate.with_usage(proposal, usage.read(text, pipeline))
 
 
 def main():
@@ -179,6 +190,57 @@ def main():
             bool(modify.check("steps", "3-6", proposal)))
     r.check("and refuses 9-2",
             not modify.check("steps", "9-2", proposal))
+
+    # ------------------------------------------------------------------ #
+    r.section("a design is required only when a requested step reads it")
+
+    # One step reads -d in each of these, and -s decides whether it runs. The
+    # gate used to ask regardless, and a model told that steps 1-5 lacked a
+    # design went searching the filesystem for one.
+    for pipeline, step in (("rnaseq_light", "sleuth_differential_expression"),
+                           ("ampliconseq", "asva")):
+        text = helptext(f"{pipeline}-6.1.1")
+        at = {name: n for n, name in modify.step_list(text)[1]}[step]
+
+        for steps in ("-s 1-5", f"-s 1-{at - 1}", "-s 2,4-5", "--steps 1-5"):
+            p = missing(pipeline, steps, text)
+            r.equal(f"{pipeline} {steps}: no design needed", p["missing"], [])
+        r.check("and the explanation stops calling it missing",
+                "MISSING" not in p["explanation"], p["explanation"])
+
+        for steps in ("-s 1-8", f"-s 1-{at}", f"-s {at}", f"-s 1-3,{at}", ""):
+            p = missing(pipeline, steps, text)
+            r.equal(f"{pipeline} {steps or '(no -s, so every step)'}: "
+                    "still required", p["missing"], ["design"])
+        r.contains("and the explanation says so",
+                   p["explanation"], "MISSING (required): design")
+        r.equal("and a command that has one is complete",
+                missing(pipeline, "-s 1-8", text, "-d design.txt")["missing"],
+                [])
+
+        # The position is whatever THIS help prints, not a number held here.
+        moved = text.replace(f"\n{at} {step}\n", f"\n4 {step}\n")
+        r.equal("a release that moves the step moves the rule",
+                missing(pipeline, "-s 1-5", moved)["missing"], ["design"])
+
+        # Cannot tell is never "not needed".
+        renamed = text.replace(step, "something_else")
+        for why, steps, help_text in (
+                ("--help could not be read", "-s 1-5", ""),
+                ("--help prints no such step", "-s 1-5", renamed),
+                ("the range is a shell variable", "-s $STEPS", text),
+                ("the range is malformed", "-s 1-", text)):
+            r.equal(f"kept when {why}",
+                    missing(pipeline, steps, help_text)["missing"], ["design"])
+
+    # Only the design can be dropped.
+    bare = gate.with_usage(
+        gate.build_proposal([], "bash cmd.sh", generated=(
+            "genpipes rnaseq_light -c base.ini -s 1-5 -g cmd.sh")),
+        usage.read(helptext("rnaseq_light-6.1.1"), "rnaseq_light"))
+    r.equal("a missing readset is still missing", bare["missing"], ["readset"])
+    r.contains("and is the only thing named", bare["explanation"],
+               "MISSING (required): readset\n")
 
     return r.finish()
 

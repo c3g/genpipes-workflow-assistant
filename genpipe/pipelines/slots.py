@@ -149,12 +149,21 @@ DEFAULTS = {
 # those, a run needs no design. That is a fact about step numbers, and step
 # numbers are the one thing this repo refuses to hold (see modify.py's note on
 # why there is no step table here and must never be one), so this table cannot
-# express it. It asks whenever a design step EXISTS -- a question that can be
-# declined -- and genpipes.md carries the precise rule for the model, which
-# reads `--help` and does know the numbers.
+# express it. What it can hold is the step's NAME, in _DESIGN_STEP below, and
+# design_unreached() turns that into an answer once somebody who has read
+# `--help` supplies the numbers. Without them the design is asked for whenever
+# the step EXISTS.
 _PIPELINE_NEEDS = {
     "ampliconseq": DESIGN,
     "rnaseq_light": DESIGN,
+}
+
+# The one step that reads the design in each pipeline above. A name, never a
+# number: a release that moves the step moves it in `--help`, and one that
+# renames it makes the lookup fail, which keeps the design required.
+_DESIGN_STEP = {
+    "ampliconseq": "asva",
+    "rnaseq_light": "sleuth_differential_expression",
 }
 
 # Feature inis that are chosen by what the *data* is, not by which protocol was
@@ -520,6 +529,23 @@ def needs_of(pipeline, protocol=None):
     return proto.needs if proto else _PIPELINE_NEEDS.get(pipeline)
 
 
+def design_unreached(pipeline, wanted, steps):
+    """True only when this run is KNOWN to stop before the step that reads -d.
+
+    `wanted` is the step numbers the command asks for (usage.expand of its -s)
+    and `steps` is [(number, name)] as `--help` printed it. Both come from the
+    caller, so no step number is held here.
+
+    False is every other case, including "cannot tell": no -s (which runs every
+    step), a range that did not parse, an unreadable --help, a step this
+    release does not list. A design asked for needlessly costs a question; one
+    waved through wrongly costs a failed generation after an approval.
+    """
+    name = _DESIGN_STEP.get(pipeline)
+    at = [number for number, step in steps or () if step == name]
+    return bool(name and wanted and at and max(wanted) < min(at))
+
+
 def gaps(pipeline=None, protocol=None, readset=None, design=None, pairs=None,
          readset_candidates=(), design_candidates=(), pairs_candidates=()):
     """Everything a run still lacks. A COMPLETENESS CHECK, not a script.
@@ -648,7 +674,10 @@ def requirements_note():
         if not protocols:
             need = _PIPELINE_NEEDS.get(pipeline)
             if need:
-                rows.append((f"{pipeline} (no -t)", _flag_for(need), ""))
+                step = _DESIGN_STEP.get(pipeline)
+                rows.append((f"{pipeline} (no -t)", _flag_for(need),
+                             f"read only by the {step} step; not needed when "
+                             f"-s stops before it" if step else ""))
             continue
         for proto in protocols:
             if not proto.needs:

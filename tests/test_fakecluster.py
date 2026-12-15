@@ -33,6 +33,7 @@ from harness import Report
 from genpipe.dev import fakecluster
 from genpipe.gate import rules as gate
 from genpipe.pipelines import slots
+from genpipe.pipelines import usage
 from genpipe.runs import registry as runs
 
 GENPIPES = "module load mugqic/genpipes/6.1.1 && genpipes"
@@ -165,6 +166,30 @@ def main():
             r.equal("exits clean", code, 0)
             r.contains("names a protocol", out, "germline_snv")
             r.contains("and numbers its steps", out, "1- step_1")
+
+            # These two are read for real names: which step reads the design
+            # decides whether the gate asks for one. Checked against the help
+            # captured off a real 6.1.1, through the parser the gate uses.
+            for name in fakecluster.REAL_STEPS:
+                code, out = sh(f"genpipes {name} --help", work)
+                fixture = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                       "fixtures", "help", f"{name}-6.1.1.txt")
+                with open(fixture) as f:
+                    real = usage.read(f.read(), name)
+                fake = usage.read(out, name)
+                r.equal(f"{name} lists the real steps", fake.steps, real.steps)
+                r.check(f"{name} takes -d and no -t",
+                        fake.takes("-d") and not fake.takes("-t"))
+                code, out = sh(f"genpipes {name} -s 1-9 -g over.sh", work)
+                r.check(f"{name} has 8 steps, so 1-9 is refused",
+                        code != 0 and "1-8" in out, out[:120])
+
+            said = "run {} steps {} on readset.rnaseq.txt"
+            r.equal("the scripted model asks no design for rnaseq_light 1-5",
+                    fakecluster._next_question([said.format("rnaseq_light", "1-5")]),
+                    None)
+            r.contains("and does for 1-8", fakecluster._next_question(
+                [said.format("rnaseq_light", "1-8")]) or "", 'slot="design"')
 
             # -------------------------------------------------------------- #
             r.section("running cmd.sh submits: real artifacts appear")

@@ -36,6 +36,7 @@ import shlex
 import textwrap
 
 from ..pipelines import slots
+from ..pipelines import usage
 
 # The phrase a rejection always renders into the transcript.
 #
@@ -1421,7 +1422,7 @@ def with_usage(proposal, flags):
         required  the subset argparse will not run without
         lacking   the required flags this command did not write
 
-    Separate from `missing`, which stays exactly what it was: slots.gaps()'s
+    Separate from `missing`, which is slots.gaps()'s
     verdict, in SLOT names, about the files a run needs. These are FLAGS, from a
     different authority, and merging them would put `-c` in a list whose other
     entries are `readset` and `design` and leave every reader guessing which
@@ -1434,6 +1435,12 @@ def with_usage(proposal, flags):
     generation, after somebody had approved it, with an argparse error. --help
     knew the whole time.
 
+    ONE ENTRY CAN LEAVE `missing` HERE, and none can join it: a design, when the
+    step list says this -s range stops before the step that reads one. It has to
+    happen here because the step's position is in --help and build_proposal has
+    none. Asking anyway is not harmless: a model told that steps 1-5 of
+    rnaseq_light lack a design went hunting the filesystem for one.
+
     A falsy `flags` (no GenPipes on this machine, or an unreadable --help)
     leaves the proposal alone rather than writing empty lists into it. That
     distinction matters downstream: an absent `accepts` means "no opinion, show
@@ -1445,4 +1452,24 @@ def with_usage(proposal, flags):
     proposal["accepts"] = list(flags.flags)
     proposal["required"] = list(flags.required)
     proposal["lacking"] = list(flags.lacking(proposal.get("invocation") or ""))
+    _drop_unread_design(proposal, flags)
     return proposal
+
+
+def _drop_unread_design(proposal, flags):
+    """Take `design` off `missing` when no requested step reads one."""
+    missing = proposal.get("missing") or []
+    if "design" not in missing:
+        return
+    values = proposal.get("slots") or {}
+    protocol = values.get("protocol") or "default"
+    if not slots.design_unreached(values.get("pipeline"),
+                                  usage.expand(values.get("steps")),
+                                  flags.steps.get(protocol)):
+        return
+    left = [slot for slot in missing if slot != "design"]
+    proposal["missing"] = left
+    # The same line build_proposal wrote, so the prose and the list agree.
+    proposal["explanation"] = (proposal.get("explanation") or "").replace(
+        f"\n  MISSING (required): {', '.join(missing)}",
+        f"\n  MISSING (required): {', '.join(left)}" if left else "")

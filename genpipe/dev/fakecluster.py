@@ -89,8 +89,14 @@ PIPELINES = {
     "methylseq": ["bismark", "gembs", "dragen", "hybrid"],
     "nanopore_covseq": ["default", "basecalling"],
     "covseq": [],
-    "ampliconseq": ["dada2"],
+    "ampliconseq": [],
 }
+
+# The two whose --help prints real step names, in real order. Which steps run
+# decides whether they need a design file, so `step_7` is not enough here. The
+# names come from slots.step_names -- the manifest generated off an install --
+# rather than from a copy in this file.
+REAL_STEPS = ("ampliconseq", "rnaseq_light")
 
 # Steps per pipeline, only so `-s 1-N` can be range-checked and `-h` can print
 # something. Not the real step lists -- the real ones are read from `genpipes -h`
@@ -151,6 +157,7 @@ import time
 STATE = os.environ.get("GENPIPE_FAKE_STATE", "happy")
 STORE = os.environ["GENPIPE_FAKE_STORE"]
 PIPELINES = __import__("json").load(open(os.path.join(STORE, "pipelines.json")))
+REAL_STEPS = __import__("json").load(open(os.path.join(STORE, "steps.json")))
 STEP_COUNT = 40
 
 # How many jobs fake_submit will create (its STEPS x SAMPLES). Stated here as
@@ -230,9 +237,16 @@ if pipeline not in PIPELINES:
     die(f"invalid choice: '{pipeline}' (choose from {', '.join(sorted(PIPELINES))})")
 
 if "-h" in args or "--help" in args:
+    takes_t = " [-t PROTOCOL]" if PIPELINES[pipeline] else ""
     print(f"usage: genpipes {pipeline} [-h] [-c CONFIG [CONFIG ...]] [-s STEPS]")
-    print(f"                [-r READSETS] [-g GENPIPES_FILE] [-t PROTOCOL]")
+    print(f"                [-r READSETS] [-d DESIGN_FILE] [-g GENPIPES_FILE]{takes_t}")
     print("\nSteps:\n")
+    if pipeline in REAL_STEPS:
+        # The layout 6.1.1 prints, so the parser reads it as it would the real one.
+        print("Protocol default")
+        for i, name in enumerate(REAL_STEPS[pipeline], 1):
+            print(f"{i} {name}")
+        sys.exit(0)
     protocols = PIPELINES[pipeline] or ["default"]
     for proto in protocols:
         print(f"{proto}:")
@@ -251,6 +265,7 @@ if allowed and protocol not in allowed:
         f"(choose from {', '.join(allowed)})")
 
 steps = flag(args, "-s") or flag(args, "--steps")
+last = len(REAL_STEPS.get(pipeline) or ()) or STEP_COUNT
 if steps:
     for part in steps.split(","):
         part = part.strip()
@@ -258,8 +273,8 @@ if steps:
         if not all(b.strip().isdigit() for b in bounds if b.strip() != ""):
             die(f"argument -s: malformed step range: '{steps}'")
         nums = [int(b) for b in bounds if b.strip() != ""]
-        if any(n < 1 or n > STEP_COUNT for n in nums):
-            die(f"argument -s: step out of range 1-{STEP_COUNT}: '{steps}'")
+        if any(n < 1 or n > last for n in nums):
+            die(f"argument -s: step out of range 1-{last}: '{steps}'")
 
 readset = flag(args, "-r") or flag(args, "--readsets")
 if readset and not os.path.exists(readset):
@@ -635,10 +650,14 @@ def build(root, state="happy"):
     """Materialise the stubs under `root`. Returns the bin directory."""
     import json
 
+    from ..pipelines import slots
+
     bindir = os.path.join(root, "bin")
     os.makedirs(bindir, exist_ok=True)
     with open(os.path.join(root, "pipelines.json"), "w") as f:
         json.dump(PIPELINES, f)
+    with open(os.path.join(root, "steps.json"), "w") as f:
+        json.dump({name: slots.step_names(name) for name in REAL_STEPS}, f)
     # Truncate the job database so each activation starts from a clean cluster.
     open(os.path.join(root, "sacct.db"), "w").close()
 
@@ -1016,11 +1035,17 @@ def _next_question(said, limit=2):
     """
     from ..pipelines import intake as _intake
     from ..pipelines import slots as _slots
+    from ..pipelines import usage as _usage
 
     stated = _intake.read(_spoken_join(said))
     # project_dir is intake's, not slots.gaps()' -- gaps() has never asked
     # about a directory, only about the five file/pipeline slots.
     gaps = _slots.gaps(**{k: v for k, v in stated.items() if k != "project_dir"})
+    # As the gate does: no design question for steps that never read one.
+    steps = _usage.expand(_steps_in(_spoken_join(said).lower()))
+    if _slots.design_unreached(stated.get("pipeline"), steps, list(enumerate(
+            _slots.step_names(stated.get("pipeline")), 1))):
+        gaps = [gap for gap in gaps if gap.slot != "design"]
     if not gaps:
         return None
     gap = gaps[0]
@@ -1030,6 +1055,13 @@ def _next_question(said, limit=2):
     if stated.get("protocol"):
         args.append(f'protocol="{stated["protocol"]}"')
     return f"<execute>\nask({', '.join(args)})\n</execute>"
+
+
+def _steps_in(text):
+    """The last `steps N-M` the text mentions, or None."""
+    import re as _re
+    ranges = _re.findall(r"steps?\s+(\d+\s*-\s*\d+)", text)
+    return ranges[-1].replace(" ", "") if ranges else None
 
 
 def _gen_block(task, feedback=(), answers=()):
@@ -1060,10 +1092,7 @@ def _gen_block(task, feedback=(), answers=()):
     protocol = next((p for p in protocols if p in text),
                     protocols[0] if protocols else None)
 
-    steps = "1-5"
-    ranges = _re.findall(r"steps?\s+(\d+\s*-\s*\d+)", text)
-    if ranges:
-        steps = ranges[-1].replace(" ", "")
+    steps = _steps_in(text) or "1-5"
 
     # A file named anywhere in the request or in an answer reaches the command
     # line, so that choosing one in a panel visibly changes what gets approved.

@@ -100,6 +100,41 @@ def main():
             fixtures(work)
 
             # ============================================================== #
+            r.section("no design file is asked for when no step reads one")
+            # The run this came from: steps 1-5 generated cleanly with no -d
+            # and the gate sent it back for a design anyway.
+            light = ("module load mugqic/genpipes/6.1.1 && genpipes rnaseq_light "
+                     "-s {} -c $GENPIPES_INIS/rnaseq_light/rnaseq_light.base.ini "
+                     "$GENPIPES_INIS/common_ini/rorqual.ini -r readset.tsv "
+                     "-g light.sh")
+
+            def propose(steps, thread):
+                agent = fresh_agent(work, [
+                    execute_block(f"#!BASH\n{light.format(steps)}"),
+                    execute_block('propose_submission("light.sh")'),
+                    solution("I need a design file for that range.")])
+                return agent, agent.run(f"run rnaseq_light steps {steps}",
+                                        thread_id=thread)
+
+            agent, status = propose("1-8", "light-8")
+            r.check("steps 1-8 without one never reach the gate",
+                    status["status"] != "paused", status["status"])
+            r.contains("and the model is told what is missing",
+                       " ".join(str(m.content) for m in
+                                agent._history(agent._config("light-8"))),
+                       "design missing")
+
+            agent, status = propose("1-5", "light-5")
+            r.equal("steps 1-5 reach the gate", status["status"], "paused")
+            r.equal("with nothing missing", status["proposal"]["missing"], [])
+            agent = fresh_agent(work, [solution("Submitted.")])
+            status = agent.resume(status["name"], approved=True)
+            r.check("and can be approved", status.get("submitted") is not False
+                    and not status.get("missing"), str(status)[:200])
+            # Cleared so the life below starts from an empty directory.
+            shutil.rmtree(os.path.join(work, "job_output"))
+
+            # ============================================================== #
             r.section("a submission is caught and held")
             agent = fresh_agent(work, script())
             status = agent.run("run rnaseq stringtie steps 1-5", thread_id="life-1")
