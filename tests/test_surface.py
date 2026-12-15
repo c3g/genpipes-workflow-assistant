@@ -86,7 +86,8 @@ def main():
     agent.llm = fakecluster.DevLLM()
     proposal = {
         "generated": "genpipes dnaseq -t somatic_fastpass "
-                     "-c dnaseq.base.ini -r readset.txt -p pairs.csv -g cmd.sh",
+                     "-c $GENPIPES_INIS/dnaseq/dnaseq.base.ini "
+                     "-r readset.txt -p pairs.csv -g cmd.sh",
         "command": "bash cmd.sh",
         "slots": {"pipeline": "dnaseq", "protocol": "somatic_fastpass",
                   "readset": "readset.txt", "pairs": "pairs.csv"},

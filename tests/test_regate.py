@@ -41,16 +41,15 @@ from genpipe.runs import registry as runs_store
 from genpipe.cli import build_agent
 
 GEN = ("module load mugqic/genpipes/6.1.1 && genpipes rnaseq -t stringtie "
-       "-s 1-5 -c rnaseq.base.ini common_ini/rorqual.ini -r readset.tsv "
+       "-s 1-5 -c $GENPIPES_INIS/rnaseq/rnaseq.base.ini "
+       "$GENPIPES_INIS/common_ini/rorqual.ini -r readset.tsv "
        "-d design.tsv -g cmd.sh")
 GEN_ELSEWHERE = GEN.replace("-g cmd.sh", "-o fresh_out -g fresh_out/cmd.sh")
 
 
 def fixtures(work):
-    """The files the fake genpipes validates against."""
-    os.makedirs(os.path.join(work, "common_ini"), exist_ok=True)
-    for path in ("rnaseq.base.ini", os.path.join("common_ini", "rorqual.ini")):
-        open(os.path.join(work, path), "w").write("[DEFAULT]\ncluster_server=rorqual\n")
+    """The files the fake genpipes validates against. The inis are the fake
+    cluster's own, under $GENPIPES_INIS."""
     open(os.path.join(work, "readset.tsv"), "w").write("Sample\tReadset\tLibrary\n")
     open(os.path.join(work, "design.tsv"), "w").write("Sample\tContrast\n")
 

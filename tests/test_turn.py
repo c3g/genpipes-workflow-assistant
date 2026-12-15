@@ -229,15 +229,12 @@ def main():
             # /list shows -- so sharing `work` would make this suite's results
             # depend on the order its sections happen to run in.
             gen = ("module load mugqic/genpipes/6.1.1 && genpipes rnaseq "
-                   "-t stringtie -s 1-5 -c rnaseq.base.ini "
-                   "common_ini/rorqual.ini -r readset.tsv -d design.tsv "
+                   "-t stringtie -s 1-5 "
+                   "-c $GENPIPES_INIS/rnaseq/rnaseq.base.ini "
+                   "$GENPIPES_INIS/common_ini/rorqual.ini "
+                   "-r readset.tsv -d design.tsv "
                    "-g cmd.sh")
             runwork = tempfile.mkdtemp(prefix="genpipe_turn_run_")
-            os.makedirs(os.path.join(runwork, "common_ini"), exist_ok=True)
-            for path in ("rnaseq.base.ini",
-                         os.path.join("common_ini", "rorqual.ini")):
-                with open(os.path.join(runwork, path), "w") as f:
-                    f.write("[DEFAULT]\ncluster_server=rorqual\n")
             for path in ("readset.tsv", "design.tsv"):
                 with open(os.path.join(runwork, path), "w") as f:
                     f.write("Sample\tReadset\n")
@@ -340,7 +337,7 @@ def main():
             from contextlib import redirect_stdout as _rso
 
             genwork = tempfile.mkdtemp(prefix="genpipe_turn_gen_")
-            for path in ("readset.tsv", "design.tsv", "rnaseq.base.ini"):
+            for path in ("readset.tsv", "design.tsv"):
                 with open(os.path.join(genwork, path), "w") as f:
                     f.write("Sample\tReadset\n")
             os.chdir(genwork)
@@ -350,7 +347,8 @@ def main():
             agent = fresh(genwork, [
                 "Generating.\n" + execute_block(
                     "module load mugqic/genpipes/6.1.1 && genpipes rnaseq "
-                    "-t stringtie -s 1-5 -c rnaseq.base.ini -r readset.tsv "
+                    "-t stringtie -s 1-5 "
+                    "-c $GENPIPES_INIS/rnaseq/rnaseq.base.ini -r readset.tsv "
                     "-g cmd.sh"),
                 solution("I have written the command out for you."),
             ])
@@ -388,7 +386,8 @@ def main():
             agent = fresh(genwork, [
                 "Generating.\n" + execute_block(
                     "module load mugqic/genpipes/6.1.1 && genpipes rnaseq "
-                    "-t stringtie -s 1-5 -c rnaseq.base.ini -r readset.tsv "
+                    "-t stringtie -s 1-5 "
+                    "-c $GENPIPES_INIS/rnaseq/rnaseq.base.ini -r readset.tsv "
                     "-d design.tsv -g cmd.sh"),
                 "Submitting.\n" + execute_block("bash cmd.sh"),
             ])

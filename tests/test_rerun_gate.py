@@ -45,7 +45,8 @@ from genpipe.pipelines import slots
 from genpipe.cli import build_agent
 
 
-STACK = "rnaseq.base.ini common_ini/rorqual.ini override_walltime.ini"
+STACK = ("$GENPIPES_INIS/rnaseq/rnaseq.base.ini "
+         "$GENPIPES_INIS/common_ini/rorqual.ini override_walltime.ini")
 GEN = ("module load mugqic/genpipes/6.1.1 && genpipes rnaseq -t stringtie "
        f"-s 1-5 -c {STACK} -r readset.tsv -d design.tsv -g cmd.sh")
 # The rerun the model produces. Same everything, minus the override ini.
@@ -61,11 +62,10 @@ DECLARES_REMOVAL = execute_block(
 
 
 def fixtures(work):
-    os.makedirs(os.path.join(work, "common_ini"), exist_ok=True)
-    for path in ("rnaseq.base.ini", "override_walltime.ini",
-                 os.path.join("common_ini", "rorqual.ini")):
-        open(os.path.join(work, path), "w").write(
-            "[DEFAULT]\ncluster_server=rorqual\n")
+    # Only the private override is written here. The other two are the fake
+    # cluster's own, under $GENPIPES_INIS.
+    open(os.path.join(work, "override_walltime.ini"), "w").write(
+        "[DEFAULT]\ncluster_server=rorqual\n")
     open(os.path.join(work, "readset.tsv"), "w").write("Sample\tReadset\tLibrary\n")
     open(os.path.join(work, "design.tsv"), "w").write("Sample\tContrast\n")
 

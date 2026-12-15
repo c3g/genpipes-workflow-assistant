@@ -44,7 +44,8 @@ from genpipe import cli
 from genpipe.cli import build_agent
 
 GEN = ("module load mugqic/genpipes/6.1.1 && genpipes rnaseq -t stringtie "
-       "-s 1-5 -c rnaseq.base.ini common_ini/rorqual.ini -r readset.tsv "
+       "-s 1-5 -c $GENPIPES_INIS/rnaseq/rnaseq.base.ini "
+       "$GENPIPES_INIS/common_ini/rorqual.ini -r readset.tsv "
        "-d design.tsv -g cmd.sh")
 GEN_REVISED = GEN.replace("-s 1-5", "-s 6-12")
 
@@ -60,11 +61,8 @@ def script(gen=GEN):
 
 def fixtures(work):
     """The files the fake genpipes validates against, so a correct command
-    succeeds and an incorrect one still fails."""
-    os.makedirs(os.path.join(work, "common_ini"), exist_ok=True)
-    for path in ("rnaseq.base.ini", os.path.join("common_ini", "rorqual.ini")):
-        with open(os.path.join(work, path), "w") as f:
-            f.write("[DEFAULT]\ncluster_server=rorqual\n")
+    succeeds and an incorrect one still fails. The inis are not written here:
+    they are the fake cluster's own, under $GENPIPES_INIS."""
     with open(os.path.join(work, "readset.tsv"), "w") as f:
         f.write("Sample\tReadset\tLibrary\n")
     with open(os.path.join(work, "design.tsv"), "w") as f:

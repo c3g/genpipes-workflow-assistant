@@ -3,8 +3,8 @@
 Written against Rorqual and Narval. They differ in exactly one place that
 matters — the cluster ini, which carries the partitions, the walltimes and the
 resource macros — so everywhere this document says "the cluster ini" it means
-`common_ini/<cluster>.ini` for the machine you are actually logged into. Get it
-from `hostname` rather than from memory: `rorqual*` takes `rorqual.ini`,
+`$GENPIPES_INIS/common_ini/<cluster>.ini` for the machine you are actually
+logged into. Get it from `hostname` rather than from memory: `rorqual*` takes `rorqual.ini`,
 `narval*` takes `narval.ini`. Using the wrong one generates and submits, and
 then every job is rejected for a partition that does not exist there.
 
@@ -94,8 +94,8 @@ Four environment variables matter, normally set in `~/.bash_profile`:
 | `JOB_MAIL` | address for job notifications |
 
 `RAP_ID` and `JOB_MAIL` are not GenPipes settings. The cluster ini
-(`common_ini/rorqual.ini`, `common_ini/narval.ini`) interpolates them straight
-into every generated `sbatch` line:
+(`$GENPIPES_INIS/common_ini/rorqual.ini`, or `narval.ini` beside it)
+interpolates them straight into every generated `sbatch` line:
 
 ```ini
 cluster_other_arg = --mail-type=END,FAIL --mail-user=$JOB_MAIL -A $RAP_ID
@@ -160,16 +160,19 @@ GenPipes itself holds no numbers. Every module version, CPU count, memory
 request, walltime and reference path comes from the inis. `-c` takes several,
 applied left to right, later winning. Each layer answers a different question:
 
-1. **`<pipeline>.base.ini`** — how the pipeline works at all. Always first.
-2. **protocol feature ini** — what changes for this `-t`. See the table.
-3. **data-type overlay** — `dnaseq.exome.ini` and friends. Orthogonal to
-   protocol: it sets `experiment_type=exome` and touches both germline and
-   somatic sections, so it stacks *with* the feature ini when the reads are
-   capture rather than whole-genome.
-4. **cluster ini** — `common_ini/<cluster>.ini`, matching the machine you are
-   on: `rorqual.ini` on Rorqual, `narval.ini` on Narval. Carries partitions,
-   walltimes, the resource macros and the `RAP_ID`/`JOB_MAIL` line. Check
-   `hostname`; do not assume.
+1. **base ini** — `$GENPIPES_INIS/<pipeline>/<pipeline>.base.ini`, how the
+   pipeline works at all. Always first.
+2. **protocol feature ini** — what changes for this `-t`. See the table; the
+   file is in `$GENPIPES_INIS/<pipeline>/`.
+3. **data-type overlay** — `dnaseq.exome.ini` and friends, also in
+   `$GENPIPES_INIS/<pipeline>/`. Orthogonal to protocol: it sets
+   `experiment_type=exome` and touches both germline and somatic sections, so
+   it stacks *with* the feature ini when the reads are capture rather than
+   whole-genome.
+4. **cluster ini** — `$GENPIPES_INIS/common_ini/<cluster>.ini`, matching the
+   machine you are on: `rorqual.ini` on Rorqual, `narval.ini` on Narval.
+   Carries partitions, walltimes, the resource macros and the
+   `RAP_ID`/`JOB_MAIL` line. Check `hostname`; do not assume.
 5. **genome ini** — only for a non-default genome. **Find it by looking, never
    by deriving it from the species name.** `ls
    $MUGQIC_INSTALL_HOME/genomes/species/<Species>.<assembly>/*.ini` holds an
@@ -186,12 +189,17 @@ A private override ini is just a file with the sections you want to change,
 appended last. That is how to tune a resource. Never edit anything under
 `$GENPIPES_INIS`.
 
+No ini sits directly in `$GENPIPES_INIS`: each pipeline has its own folder, and
+`common_ini/` is the only shared one. So `rnaseq_light` on Rorqual starts
+`-c $GENPIPES_INIS/rnaseq_light/rnaseq_light.base.ini $GENPIPES_INIS/common_ini/rorqual.ini`.
+
 Getting layer 2 wrong does not crash. It generates and runs, with the wrong
 parameters, for hours.
 
 ### Feature inis by pipeline
 
-Confirm names against `ls $GENPIPES_INIS/<pipeline>/` if one does not resolve.
+All of these live in `$GENPIPES_INIS/<pipeline>/`. Confirm names against
+`ls $GENPIPES_INIS/<pipeline>/` if one does not resolve.
 
 | pipeline | protocols (`-t`) | feature ini between base and cluster | design / pairs |
 |---|---|---|---|

@@ -81,6 +81,7 @@ STATES = ("happy", "running", "failed-oom", "failed-missing-input",
 PIPELINES = {
     "dnaseq": ["germline_snv", "germline_sv", "germline_high_cov", "somatic_tumor_only",
                "somatic_fastpass", "somatic_ensemble", "somatic_sv"],
+    "longread_dnaseq": ["nanopore", "nanopore_paired_somatic", "revio"],
     "rnaseq": ["stringtie", "variants", "cancer"],
     "rnaseq_denovo_assembly": ["trinity", "seq2fun"],
     "rnaseq_light": [],
@@ -103,6 +104,15 @@ PIPELINES = {
 # for a reason that exists nowhere but in this file. 40 clears the longest real
 # range and still range-checks (test_fakecluster's `-s 1-99` is still refused).
 STEP_COUNT = 40
+
+# The cluster inis written into the fake common_ini/. Real names off the 6.1.1
+# install, so a model that picks the ini from `hostname` finds it here too.
+CLUSTER_INIS = ("rorqual", "narval", "abacus", "cardinal", "fir")
+
+# The genome inis beside them, for a run on something other than the default.
+GENOME_INIS = ("Homo_sapiens.GRCh37", "Homo_sapiens.GRCh38",
+               "Homo_sapiens.GRCh38DH", "Homo_sapiens.T2T-CHM13v2.0",
+               "Homo_sapiens.hs37d5")
 
 
 def _write(path, body, executable=True):
@@ -584,6 +594,43 @@ echo "Submitted batch job 49999999"
 """
 
 
+def _write_inis(inis):
+    """The config tree, laid out the way $GENPIPES_INIS really is.
+
+        <pipeline>/<pipeline>.base.ini, <pipeline>/cit.ini, <pipeline>/<feature>.ini
+        common_ini/<cluster>.ini, common_ini/<genome>.ini
+
+    One folder per pipeline, and nothing at the top level. This used to write
+    every base ini flat into the root, so a model that wrote the correct path
+    was told the file did not exist, went looking, and learned a layout no real
+    install has.
+
+    The feature inis come from slots.py rather than from a list here: they are
+    the ones the model is told each protocol expects, so a somatic run must be
+    able to find dnaseq.cancer.ini in fake mode as well.
+    """
+    from ..pipelines import slots
+
+    def ini(*parts, body="[DEFAULT]\n"):
+        path = os.path.join(inis, *parts)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        _write(path, body, executable=False)
+
+    for pipeline in PIPELINES:
+        ini(pipeline, f"{pipeline}.base.ini")
+        ini(pipeline, "cit.ini", body="[DEFAULT]\ncluster_walltime=0:10:00\n")
+        for protocol in slots.protocols(pipeline):
+            for feature in protocol.inis:
+                ini(pipeline, feature)
+    for overlay in slots.DATA_OVERLAYS:           # dnaseq.exome.ini
+        ini(overlay.split(".")[0], overlay)
+    for cluster in CLUSTER_INIS:
+        ini("common_ini", f"{cluster}.ini",
+            body=f"[DEFAULT]\ncluster_server={cluster}\n")
+    for genome in GENOME_INIS:
+        ini("common_ini", f"{genome}.ini")
+
+
 def build(root, state="happy"):
     """Materialise the stubs under `root`. Returns the bin directory."""
     import json
@@ -604,13 +651,7 @@ def build(root, state="happy"):
     # Written here rather than left to each caller because the stub validates
     # that every .ini on the command line is on disk, which is the check that
     # makes the fixture honest in the first place.
-    inis = os.path.join(root, "inis")
-    os.makedirs(os.path.join(inis, "common_ini"), exist_ok=True)
-    for pipeline in PIPELINES:
-        _write(os.path.join(inis, f"{pipeline}.base.ini"),
-               "[DEFAULT]\ncluster_server=rorqual\n", executable=False)
-    _write(os.path.join(inis, "common_ini", "rorqual.ini"),
-           "[DEFAULT]\ncluster_server=rorqual\n", executable=False)
+    _write_inis(os.path.join(root, "inis"))
 
     # Sourced by every non-interactive bash the fake cluster's commands run in.
     # See the module docstring: this is what actually keeps Lmod out of the way.
@@ -1035,7 +1076,7 @@ def _gen_block(task, feedback=(), answers=()):
 
     # The -c stack, first on the line and never omitted. See build() for why
     # a generation without one is not a command GenPipes would accept.
-    inis = ("$GENPIPES_INIS/" + pipeline + ".base.ini "
+    inis = (f"$GENPIPES_INIS/{pipeline}/{pipeline}.base.ini "
             "$GENPIPES_INIS/common_ini/rorqual.ini")
     flag = f"-t {protocol} " if protocol else ""
     readset = f"-r {files['readset']} " if files.get("readset") else ""

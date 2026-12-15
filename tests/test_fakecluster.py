@@ -26,10 +26,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 
 from harness import Report
 
 from genpipe.dev import fakecluster
+from genpipe.gate import rules as gate
+from genpipe.pipelines import slots
 from genpipe.runs import registry as runs
 
 GENPIPES = "module load mugqic/genpipes/6.1.1 && genpipes"
@@ -101,6 +104,61 @@ def main():
                            f"-c {ini} -r {readset} -g cmd.sh", work)
             r.equal("exits clean", code, 0)
             r.truthy("wrote cmd.sh", os.path.exists(os.path.join(work, "cmd.sh")))
+
+            # -------------------------------------------------------------- #
+            r.section("$GENPIPES_INIS is laid out like the real install")
+            # A flat tree here taught a local model paths no install has: it
+            # wrote the right one, was told the file was missing, and went
+            # looking.
+            inis = os.environ["GENPIPES_INIS"]
+            r.equal("one folder per pipeline plus common_ini, and no loose file",
+                    sorted(os.listdir(inis)),
+                    sorted([*fakecluster.PIPELINES, "common_ini"]))
+            for name in sorted(fakecluster.PIPELINES):
+                have = os.listdir(os.path.join(inis, name))
+                want = [f"{name}.base.ini", "cit.ini"]
+                want += [i for p in slots.protocols(name) for i in p.inis]
+                r.equal(f"{name}/ has its base, cit and feature inis",
+                        sorted(set(want) - set(have)), [])
+            r.equal("common_ini/ has the cluster inis and the genome inis",
+                    sorted(os.listdir(os.path.join(inis, "common_ini"))),
+                    ["Homo_sapiens.GRCh37.ini", "Homo_sapiens.GRCh38.ini",
+                     "Homo_sapiens.GRCh38DH.ini",
+                     "Homo_sapiens.T2T-CHM13v2.0.ini",
+                     "Homo_sapiens.hs37d5.ini",
+                     "abacus.ini", "cardinal.ini", "fir.ini", "narval.ini",
+                     "rorqual.ini"])
+
+            code, out = sh(f"{GENPIPES} rnaseq_light -s 1-5 "
+                           "-c $GENPIPES_INIS/rnaseq_light/rnaseq_light.base.ini "
+                           "$GENPIPES_INIS/common_ini/rorqual.ini "
+                           "$GENPIPES_INIS/common_ini/Homo_sapiens.GRCh38.ini "
+                           f"-r {readset} -g genome.sh", work)
+            r.equal("a stack with a genome ini generates", code, 0)
+
+            code, out = sh(f"{GENPIPES} rnaseq_light -s 1-5 "
+                           "-c $GENPIPES_INIS/rnaseq_light.base.ini "
+                           f"-r {readset} -g flat.sh", work)
+            r.check("the old flat path is refused",
+                    code != 0 and "config file not found" in out, out[:120])
+
+            # The scripted model writes these paths too, and the stub checks
+            # every ini is on disk -- so a clean exit is the proof.
+            for name in sorted(fakecluster.PIPELINES):
+                block = fakecluster._gen_block(f"run {name} steps 1-5")
+                r.contains(f"the scripted model writes {name}'s real path",
+                           block, f"$GENPIPES_INIS/{name}/{name}.base.ini")
+                code, out = sh(gate.extract_pending_code(
+                    [SimpleNamespace(content=block)]), work)
+                r.equal("and it generates", code, 0)
+
+            with open(os.path.join(os.path.dirname(slots.__file__),
+                                   "genpipes.md")) as f:
+                grammar = f.read()
+            for path in ("$GENPIPES_INIS/<pipeline>/<pipeline>.base.ini",
+                         "$GENPIPES_INIS/<pipeline>/cit.ini",
+                         "$GENPIPES_INIS/common_ini/<cluster>.ini"):
+                r.contains("genpipes.md gives the same layout", grammar, path)
 
             r.section("genpipes -h lists steps, as genpipes.md relies on")
             code, out = sh("genpipes dnaseq -h", work)

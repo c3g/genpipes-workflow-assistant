@@ -82,7 +82,8 @@ GENERATE_STEP = (
     # the gate refuses a generation without one before it will draw a box. A
     # fixture missing it was modelling a command GenPipes would reject.
     "# module load mugqic/genpipes/6.1.1 && genpipes rnaseq -t stringtie -s 1-4 "
-    "-c rnaseq.base.ini common_ini/rorqual.ini "
+    "-c $GENPIPES_INIS/rnaseq/rnaseq.base.ini "
+    "$GENPIPES_INIS/common_ini/rorqual.ini "
     "-r readset.tsv -d design.tsv -g cmd.sh\n"
     "cat > cmd.sh << 'EOF'\n"
     "#!/bin/bash\n"
