@@ -92,6 +92,7 @@ from ..terminal import display
 from . import capabilities as capability_table
 from ..gate import rules as gate
 from ..gate import modify
+from ..gate import wander
 from ..pipelines import intake
 # Aliased, because langgraph exports a function called `interrupt` -- the
 # primitive the gate pauses with -- and this module is about ctrl-c. Two
@@ -337,6 +338,8 @@ Two things are not free:
                something nobody pointed at. Following a path somebody handed you
                is not wandering -- reading a directory they named is exactly
                what you should do. Searching for one they never mentioned is.
+               Searches outside the working folder are refused. When a file is
+               missing, ask for its path.
 
 Never read the contents of a FASTQ, BAM, CRAM, VCF or result file. Names, sizes,
 line counts and structure are enough.
@@ -818,6 +821,12 @@ class GenpipeA1(A1):
     MAX_GATE_RETURNS = 3
     _gate_returns = 0
 
+    # How many times one turn may be refused a search before it ends. More than
+    # the gate's three, because a model usually tries a second place before it
+    # settles on asking.
+    MAX_WANDERS = 5
+    _wanders = 0
+
     # --------------------------------------------------------------------- #
     #  Graph construction: reuse A1's nodes, splice in the submission gate.  #
     # --------------------------------------------------------------------- #
@@ -916,6 +925,11 @@ class GenpipeA1(A1):
                 return "gate"
             if next_step == "execute":
                 code = self._extract_pending_code(state)
+                # Before the gate, because this only ever STOPS a block. One
+                # that searches /project and then submits is not run at all,
+                # and is never drawn as an approval with the search left out.
+                if code and self._wandering(state, code):
+                    return "refuse"
                 if code and self._is_submission(code):
                     return "gate"
                 if code and gate.ask_request(code):
@@ -1097,6 +1111,26 @@ class GenpipeA1(A1):
             state["next_step"] = "end" if done else "generate"
             return state
 
+        # 5d. The refusal. A block that searches where nobody pointed is not run;
+        #     the model is told so and the turn carries on. Bounded for the
+        #     reason send_back is: the loop has a model call in it.
+        def refuse(state):
+            note = self._wandering(state, self._extract_pending_code(state))
+            self._wanders += 1
+            if self._wanders > self.MAX_WANDERS:
+                display.problem(
+                    "The assistant kept searching outside the working folder, "
+                    "so this turn was stopped.",
+                    "None of those searches ran. Give it the path it needs, or "
+                    "say what to do next.")
+                state["next_step"] = "end"
+                return state
+            state["messages"].append(HumanMessage(content=(
+                f"<observation>{note} Nothing in that block was run."
+                f"</observation>")))
+            state["next_step"] = "generate"
+            return state
+
         # 6. The gate node. Pure before interrupt() (safe to re-run on resume).
         def send_back(state, note):
             """Refuse to draw a box, and tell the model what to fix.
@@ -1185,8 +1219,8 @@ class GenpipeA1(A1):
             if missing:
                 return send_back(state, "That submission is not ready: "
                                  + ", ".join(missing)
-                                 + " missing. Find or ask for what is missing, "
-                                   "then regenerate the command and propose it "
+                                 + " missing. Use a path the user gave you, or "
+                                   "ask them, then regenerate the command and propose it "
                                    "again.")
 
             # AND SO IS A COMMAND THAT ARGPARSE ITSELF WILL NOT ACCEPT.
@@ -1309,11 +1343,13 @@ class GenpipeA1(A1):
         workflow.add_node("submission_gate", submission_gate)
         workflow.add_node("ask_user", ask_user)
         workflow.add_node("capability", capability)
+        workflow.add_node("refuse", refuse)
         workflow.add_conditional_edges(
             "generate", routing_function,
             path_map={"execute": "execute", "generate": "generate",
                       "gate": "submission_gate", "ask": "ask_user",
-                      "capability": "capability", "end": END})
+                      "capability": "capability", "refuse": "refuse",
+                      "end": END})
         workflow.add_conditional_edges(
             "submission_gate", gate_routing,
             path_map={"execute": "execute", "generate": "generate",
@@ -1325,6 +1361,10 @@ class GenpipeA1(A1):
         # gate_routing does: an unrecognised value must never be a silent exit.
         workflow.add_conditional_edges(
             "capability",
+            lambda state: "end" if state.get("next_step") == "end" else "generate",
+            path_map={"generate": "generate", "end": END})
+        workflow.add_conditional_edges(
+            "refuse",
             lambda state: "end" if state.get("next_step") == "end" else "generate",
             path_map={"generate": "generate", "end": END})
         workflow.add_edge("execute", "generate")
@@ -2092,6 +2132,7 @@ something you can do, do it rather than telling them what to type.
         self._submitted_this_turn = False
         self._generated_this_turn = False
         self._gate_returns = 0
+        self._wanders = 0
         self._capability_calls = 0
         # Which existing runs this turn has looked at. See _run_capability: a
         # proposal that follows a lookup is a rebuild of something, and owes a
@@ -3574,6 +3615,19 @@ something you can do, do it rather than telling them what to type.
     # --------------------------------------------------------------------- #
     def _extract_pending_code(self, state):
         return gate.extract_pending_code(state.get("messages"))
+
+    def _wandering(self, state, code):
+        """Why this block may not run, or None. See gate/wander.py.
+
+        The paths a person named are read from their own messages and their
+        answers to ask(), never from what a command printed: a path the model
+        turned up by looking is not one somebody pointed at.
+        """
+        said = [str(m.content) for m in state.get("messages") or ()
+                if isinstance(m, HumanMessage)]
+        said = [text for text in said if "<observation>" not in text
+                or text.startswith("<observation>The user answered:")]
+        return wander.is_wandering(code, os.getcwd(), wander.named_paths(said))
 
     def _is_submission(self, code):
         return gate.is_submission(code)

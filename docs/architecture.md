@@ -31,6 +31,7 @@ genpipe/
 
   gate/                  what may be submitted, and how a proposal changes first
     rules.py               the gate, as pure functions over command text
+    wander.py              refuses searches outside the working folder
     modify.py              legal rows, the three validation tiers, panel entries
     mirror.py              the generated command, rendered back as flag-shaped rows
     override.py            the one ini this tool writes

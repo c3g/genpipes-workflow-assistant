@@ -84,7 +84,8 @@ A bare `genpipes` call is invalid. `$GENPIPES_INIS` does not exist until the
 module is loaded, so write ini paths with the variable and let the loaded module
 resolve them — never expand it yourself, never hardcode an absolute config path.
 
-Four environment variables matter, normally set in `~/.bash_profile`:
+Four environment variables matter. They are already set in your shell, so check
+one with `echo $RAP_ID`; never open `~/.bash_profile` or `~/.bashrc`:
 
 | variable | what it is |
 |---|---|

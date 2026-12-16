@@ -19,6 +19,12 @@ Everything else the agent decides to do — reading files, listing directories, 
 generation step, writing config files — runs without asking you. It has whatever access your account
 has. **Treat it as a capable colleague at your own shell prompt, not as a sandbox.**
 
+One exception: recursive searches (`find`, `du`, `tree`, `ls -R`, `grep -r`, Python's `os.walk` and
+the like) are refused outside the working folder, unless you named the path, or it is
+`$GENPIPES_INIS` or a pipeline's public test data. So is reading `~/.bashrc`, `~/.bash_profile`,
+`~/.profile` and `~/.ssh`. This is a check on command text that stops a model wandering, not a
+security boundary. `tests/test_wander.py` holds the two lists.
+
 `tests/test_gate.py` is the suite that must never fail: two lists, of code that must be gated and
 code that must not, drawing one boundary — scheduler submission and allocation are gated, scheduler
 observation and inspection are not.

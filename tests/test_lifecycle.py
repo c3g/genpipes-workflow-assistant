@@ -100,6 +100,51 @@ def main():
             fixtures(work)
 
             # ============================================================== #
+            r.section("a search nobody asked for is refused, not run")
+            # `touch` first, so a block that ran at all leaves something behind.
+            hunt = "#!BASH\ntouch ran-{}\nfind / -maxdepth 0 -name {}"
+            agent = fresh_agent(work, [
+                execute_block(hunt.format("one", "design.tsv")),
+                execute_block("#!BASH\ntouch ran-local\nfind . -name 'readset*'"),
+                solution("Which design file should I use?")])
+            status = agent.run("run rnaseq_light steps 1-8", thread_id="hunt-1")
+            heard = " ".join(str(m.content) for m in
+                             agent._history(agent._config("hunt-1")))
+            r.equal("the turn carries on to its answer", status["status"], "done")
+            r.contains("the model is told why", heard,
+                       "searching outside the working folder is not allowed")
+            r.contains("and what to do instead", heard, "or ask them")
+            r.check("nothing in the block ran",
+                    not os.path.exists(os.path.join(work, "ran-one")))
+            r.check("a search of the working folder did",
+                    os.path.exists(os.path.join(work, "ran-local"))
+                    and "readset.tsv" in heard.split("ran-local")[-1])
+
+            agent = fresh_agent(work, [execute_block(
+                hunt.format("two", "design.tsv") + "\nbash cmd.sh")] * 2
+                + [solution("Stopped.")])
+            status = agent.run("submit it", thread_id="hunt-2")
+            r.check("a block that searches and submits does neither",
+                    status["status"] != "paused"
+                    and not os.path.exists(os.path.join(work, "ran-two")))
+
+            agent = fresh_agent(work, [execute_block(
+                hunt.format("three", "design.tsv"))] * 20)
+            agent.run("run rnaseq_light", thread_id="hunt-3")
+            r.equal("a model that will not stop is stopped",
+                    agent._wanders, agent.MAX_WANDERS + 1)
+
+            # A folder the person names is theirs to have searched.
+            mine = tempfile.mkdtemp(prefix="genpipe_named_")
+            agent = fresh_agent(work, [
+                execute_block(f"#!BASH\ntouch ran-named\nfind {mine} -type f"),
+                solution("Nothing there.")])
+            agent.run(f"my reads are in {mine}", thread_id="hunt-4")
+            r.check("a folder the person named may be searched",
+                    os.path.exists(os.path.join(work, "ran-named")))
+            shutil.rmtree(mine)
+
+            # ============================================================== #
             r.section("no design file is asked for when no step reads one")
             # The run this came from: steps 1-5 generated cleanly with no -d
             # and the gate sent it back for a design anyway.

@@ -47,6 +47,9 @@ jobs:
         # failure means something unsafe rather than something broken.
         run: python tests/test_gate.py
 
+      - name: No searching where nobody pointed
+        run: python tests/test_wander.py
+
       - name: Runs and jobs
         # Includes reconcile(): whether a submission actually happened. The
         # suite for the defect where 46 real jobs ran and the registry said
