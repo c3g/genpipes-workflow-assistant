@@ -54,7 +54,7 @@ ask them to confirm it.
 
 **Ambiguous: read the data before asking.** One `head -1` of a file they already
 gave you: `MarkName`/`MarkType` columns → `chipseq`; FAST5 paths or no
-`FASTQ1`/`FASTQ2` → long-read; a path under `$MUGQIC_INSTALL_HOME/testdata/<x>/`
+`FASTQ1`/`FASTQ2` → long-read; a path under `/cvmfs/ref.mugqic/testdata/<x>/`
 names its own pipeline.
 
 **Never guess across families.** Family clear, member not — `rnaseq` and
@@ -89,7 +89,7 @@ one with `echo $RAP_ID`; never open `~/.bash_profile` or `~/.bashrc`:
 
 | variable | what it is |
 |---|---|
-| `MUGQIC_INSTALL_HOME` | `/cvmfs/soft.mugqic/CentOS6`; roots the modulefiles, genomes and testdata |
+| `MUGQIC_INSTALL_HOME` | `/cvmfs/soft.mugqic/CentOS6`; roots the modulefiles and genomes |
 | `GENPIPES_INIS` | set by the module; roots every config path |
 | `RAP_ID` | the Alliance allocation jobs are billed to, e.g. `rrg-bourqueg-ad` |
 | `JOB_MAIL` | address for job notifications |
@@ -291,11 +291,16 @@ reasoning about a file's contents.
 
 Every pipeline ships `$GENPIPES_INIS/<pipeline>/cit.ini`, the continuous-
 integration overlay. Appended **last** to `-c`, it repoints the genome to the
-chr19 subset, repoints annotations to `$MUGQIC_INSTALL_HOME/testdata/`, scopes
+chr19 subset, repoints annotations to small test files, scopes
 callers to chr19, and cuts nearly every walltime to ten minutes.
 
-Matching inputs live in `$MUGQIC_INSTALL_HOME/testdata/<pipeline>/` — readsets,
-designs, pairs and raw reads, with absolute paths already in them.
+Matching inputs live in `/cvmfs/ref.mugqic/testdata/<pipeline>/`: the readset,
+the design (and pairs, where the pipeline has them) and `raw_data/`, with
+absolute paths already in them. Write that path out in full; do not build it
+from `$MUGQIC_INSTALL_HOME`, which may be unset. Never search for test data:
+`ls /cvmfs/ref.mugqic/testdata/<pipeline>/` shows the file names.
+`rnaseq_denovo_assembly` has none: ask the user for inputs. Ignore folders
+there that are not one of the pipelines this document covers.
 
 A CIT run is a real run: real generation, real layering, real submission, real
 job list, real Slurm states. Only the data and the walltimes are small. It is

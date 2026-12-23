@@ -418,6 +418,26 @@ step_lists = re.findall(r"^\s*\d+\s+[a-z_]+\s*$", doc, re.M)
 r.equal("no step list has crept back into the document", step_lists, [])
 r.contains("and --help is named as the authority", doc, "--help")
 
+# Where the public test inputs are. A model that is not told searches for
+# them, and on a cluster that search is `find /cvmfs`, which is refused and
+# wastes the turn. The path is written out, not built from
+# $MUGQIC_INSTALL_HOME, which may be unset (for example inside a container).
+r.section("genpipes.md says where the test data is")
+r.contains("it gives the fixed folder", doc,
+           "/cvmfs/ref.mugqic/testdata/<pipeline>/")
+for part in ("raw_data/", "readset", "design"):
+    r.contains(f"and names what is in it: {part}", doc, part)
+r.check("and never builds it from $MUGQIC_INSTALL_HOME",
+        "MUGQIC_INSTALL_HOME/testdata" not in doc, "")
+r.contains("and says not to search", doc, "Never search for test data")
+# Not every pipeline has a folder there. One that has none would send the
+# model looking for it, so the document has to say which.
+r.contains("and names the pipeline that has none", doc,
+           "`rnaseq_denovo_assembly` has none")
+from genpipe.gate import wander
+r.equal("the ls it suggests is not refused",
+        wander.is_wandering("ls /cvmfs/ref.mugqic/testdata/rnaseq_light/"), None)
+
 # --------------------------------------------------------------------------
 r.section("The choice panel, headless")
 
